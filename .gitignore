@@ -1,0 +1,16 @@
+# Local configuration and databases
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.log
+
+# Python and test output
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+staticfiles/
