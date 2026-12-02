@@ -1,0 +1,27 @@
+{% extends "users/layout.html" %}
+{% block title %}Detalle de usuario | SecureAccess{% endblock %}
+{% block content %}
+<section class="content-panel user-detail" aria-labelledby="account-title">
+  <a class="user-back" href="{% url 'users:list' %}">Volver a usuarios</a>
+  <div class="user-heading">
+    <div><h1 id="account-title">{{ account.get_username }}</h1><p class="muted">Datos de la cuenta</p></div>
+    {% include "users/status_badge.html" %}
+  </div>
+  <dl class="account-details">
+    <div><dt>Nombre</dt><dd>{{ account.get_full_name|default:"No registrado" }}</dd></div>
+    <div><dt>Correo electrónico</dt><dd>{{ account.email|default:"No registrado" }}</dd></div>
+    <div><dt>Fecha de alta</dt><dd>{{ account.date_joined|date:"d/m/Y" }}</dd></div>
+  </dl>
+  {% if perms.accounts.change_user %}
+    <div class="actions">
+      <a class="button button-primary" href="{% url 'users:edit' account.pk %}">
+        {% include "users/icon.html" with icon="edit" only %} Editar cuenta
+      </a>
+      {% include "users/status_button.html" %}
+    </div>
+    {% if account.is_active %}
+      <p class="user-action-note muted">Desactivar una cuenta finaliza sus sesiones. Puedes activarla de nuevo.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

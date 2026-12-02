@@ -1,6 +1,6 @@
 # SecureAccess
 
-Sistema académico de gestión de usuarios y control de acceso por roles. La **fase 3** permite iniciar y cerrar sesión, consultar tu perfil y cambiar tu contraseña. La administración de usuarios y roles aún no está habilitada.
+Sistema académico de gestión de usuarios y control de acceso por roles. La **fase 4** añade gestión de usuarios para cuentas autorizadas, además del acceso, el perfil y el cambio de contraseña. La asignación de roles en la interfaz queda para una fase posterior.
 
 ## Preparar el entorno
 
@@ -44,6 +44,10 @@ La primera comprobación solo usa la biblioteca estándar. Las pruebas rápidas 
 ## Preparar la base y levantar la portada
 
 Prepara tu base con la [guía de PostgreSQL](docs/architecture/phase-2.md). Después sigue la [guía de acceso](docs/architecture/phase-3.md) para revisar y aplicar las migraciones, crear una cuenta local y levantar el sistema.
+
+## Gestionar cuentas
+
+Sigue la [guía de gestión de usuarios](docs/architecture/phase-4.md) para aplicar la migración, habilitar el gestor local y usar las nuevas pantallas.
 
 ## Trabajar en equipo
 

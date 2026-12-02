@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load static %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'users/vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'users/management.css' %}">
+{% endblock %}

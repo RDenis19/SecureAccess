@@ -1,0 +1,92 @@
+{% extends "users/layout.html" %}
+{% block title %}Usuarios | SecureAccess{% endblock %}
+{% block content %}
+<section class="user-directory" aria-labelledby="directory-title">
+  <header class="user-heading">
+    <div>
+      <h1 id="directory-title">Usuarios</h1>
+      <p class="muted">Consulta y administra las cuentas de SecureAccess.</p>
+    </div>
+    {% if perms.accounts.add_user %}
+      <a class="button button-primary" href="{% url 'users:create' %}">
+        {% include "users/icon.html" with icon="add" only %} Nueva cuenta
+      </a>
+    {% endif %}
+  </header>
+  <div class="user-surface">
+    <form class="user-filters" method="get" role="search" aria-label="Buscar usuarios">
+      <div>
+        <label for="user-query">Buscar cuenta</label>
+        <input class="form-control" id="user-query" name="q" type="search" value="{{ query }}" maxlength="120"
+               placeholder="Usuario, nombre o correo">
+      </div>
+      <div>
+        <label for="user-state">Estado</label>
+        <select class="form-select" id="user-state" name="state">
+          <option value="">Todos</option>
+          <option value="active"{% if state == "active" %} selected{% endif %}>Activos</option>
+          <option value="inactive"{% if state == "inactive" %} selected{% endif %}>Inactivos</option>
+        </select>
+      </div>
+      <button class="button button-outline" type="submit">Aplicar</button>
+      {% if query or state %}<a class="button user-clear" href="{% url 'users:list' %}">Limpiar</a>{% endif %}
+    </form>
+    <p class="user-result">{{ page_obj.paginator.count }} cuenta{{ page_obj.paginator.count|pluralize }}</p>
+    {% if page_obj.object_list %}
+      <div class="table-responsive user-table-wrap">
+        <table class="table table-hover align-middle user-table">
+          <caption class="visually-hidden">Cuentas disponibles para administración</caption>
+          <thead><tr><th scope="col">Usuario</th><th scope="col" class="user-contact">Correo</th>
+            <th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>
+          {% for account in page_obj.object_list %}
+            <tr>
+              <th scope="row"><strong>{{ account.get_username }}</strong>
+                {% if account.get_full_name %}<span class="muted">{{ account.get_full_name }}</span>{% endif %}
+              </th>
+              <td class="user-contact">{{ account.email|default:"No registrado" }}</td>
+              <td>{% include "users/status_badge.html" %}</td>
+              <td>
+                <div class="user-actions">
+                  <a class="user-icon-button" href="{% url 'users:detail' account.pk %}"
+                     aria-label="Ver {{ account.get_username }}" title="Ver cuenta">
+                    {% include "users/icon.html" with icon="view" only %}
+                  </a>
+                  {% if perms.accounts.change_user %}
+                    <a class="user-icon-button" href="{% url 'users:edit' account.pk %}"
+                       aria-label="Editar {{ account.get_username }}" title="Editar cuenta">
+                      {% include "users/icon.html" with icon="edit" only %}
+                    </a>
+                    {% include "users/status_button.html" with icon_only=True %}
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="user-pagination" aria-label="Páginas de usuarios">
+          {% if page_obj.has_previous %}
+            <a class="button button-outline" href="{% querystring filters page=page_obj.previous_page_number %}">Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="button button-outline" href="{% querystring filters page=page_obj.next_page_number %}">Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="user-empty">
+        <h2>No hay cuentas para mostrar</h2>
+        {% if query or state %}
+          <p class="muted">Prueba otra búsqueda o limpia los filtros.</p>
+        {% else %}
+          <p class="muted">Las cuentas administrables aparecerán aquí.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

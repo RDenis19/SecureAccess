@@ -1,0 +1,16 @@
+<form method="post" action="{% url 'users:status' account.pk %}">
+  {% csrf_token %}
+  {% if account.is_active %}
+    <button type="submit" name="action" value="deactivate" title="Desactivar cuenta"
+            aria-label="Desactivar {{ account.get_username }}"
+            class="{% if icon_only %}user-icon-button{% else %}button button-outline{% endif %} user-danger">
+      {% include "users/icon.html" with icon="pause" only %}{% if not icon_only %} Desactivar cuenta{% endif %}
+    </button>
+  {% else %}
+    <button type="submit" name="action" value="activate" title="Activar cuenta"
+            aria-label="Activar {{ account.get_username }}"
+            class="{% if icon_only %}user-icon-button{% else %}button button-outline{% endif %}">
+      {% include "users/icon.html" with icon="play" only %}{% if not icon_only %} Activar cuenta{% endif %}
+    </button>
+  {% endif %}
+</form>
