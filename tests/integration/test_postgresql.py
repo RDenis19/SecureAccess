@@ -1,27 +1,11 @@
-import os
-import re
-
-import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.migrations.recorder import MigrationRecorder
 
-RUN_POSTGRES_TESTS = os.environ.get("SECUREACCESS_RUN_POSTGRES_TESTS") == "1"
-pytestmark = [
-    pytest.mark.skipif(not RUN_POSTGRES_TESTS, reason="Requiere PostgreSQL local y activación explícita."),
-    pytest.mark.django_db,
-]
+from .postgres import postgres_markers
 
-if RUN_POSTGRES_TESTS:
-    if settings.SETTINGS_MODULE != "config.settings.testing":
-        raise pytest.UsageError("La integración requiere config.settings.testing.")
-    database = settings.DATABASES["default"]
-    if database["HOST"] not in {"127.0.0.1", "::1"}:
-        raise pytest.UsageError("La integración requiere un PostgreSQL local en 127.0.0.1 o ::1.")
-    # An unbounded identifier can be truncated by PostgreSQL before the test runner uses it.
-    if not re.fullmatch(r"test_[A-Za-z0-9_]{1,58}", database["TEST"]["NAME"]):
-        raise pytest.UsageError("El nombre temporal debe empezar con test_ y tener hasta 63 caracteres ASCII.")
+pytestmark = postgres_markers()
 
 
 def test_initial_schema_is_applied_in_a_separate_postgresql_database():

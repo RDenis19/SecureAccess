@@ -1,6 +1,6 @@
 # SecureAccess
 
-Sistema académico de gestión de usuarios y control de acceso por roles. La **fase 2** prepara el esquema inicial de PostgreSQL y sus comprobaciones. Todavía no incluye inicio de sesión ni gestión de cuentas.
+Sistema académico de gestión de usuarios y control de acceso por roles. La **fase 3** permite iniciar y cerrar sesión, consultar tu perfil y cambiar tu contraseña. La administración de usuarios y roles aún no está habilitada.
 
 ## Preparar el entorno
 
@@ -43,7 +43,7 @@ La primera comprobación solo usa la biblioteca estándar. Las pruebas rápidas 
 
 ## Preparar la base y levantar la portada
 
-Sigue la [guía de PostgreSQL y migraciones](docs/architecture/phase-2.md) para preparar una base nueva, revisar el plan y aplicar las migraciones. Después ejecuta `python manage.py runserver` y abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Esa misma guía explica cómo ejecutar las pruebas con PostgreSQL en una base temporal separada.
+Prepara tu base con la [guía de PostgreSQL](docs/architecture/phase-2.md). Después sigue la [guía de acceso](docs/architecture/phase-3.md) para revisar y aplicar las migraciones, crear una cuenta local y levantar el sistema.
 
 ## Trabajar en equipo
 

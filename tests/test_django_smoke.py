@@ -6,7 +6,7 @@ def test_foundation_route(client):
     response = client.get(reverse("core:home"))
 
     assert response.status_code == 200
-    assert "Base de SecureAccess" in response.content.decode("utf-8")
+    assert "Accede a tu cuenta" in response.content.decode("utf-8")
 
 
 def test_application_uses_the_custom_user_and_database_settings(settings):

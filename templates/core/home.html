@@ -1,14 +1,12 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SecureAccess</title>
-  </head>
-  <body>
-    <main>
-      <h1>Base de SecureAccess</h1>
-      <p>Fase 1: configuración inicial. Las funciones de acceso se incorporarán en las siguientes fases.</p>
-    </main>
-  </body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<section class="content-panel home-panel" aria-labelledby="home-title">
+  <h1 id="home-title">Accede a tu cuenta</h1>
+  <p class="muted">SecureAccess es el portal para consultar tu perfil y actualizar tu contraseña.</p>
+  {% if user.is_authenticated %}
+    <a class="button button-primary" href="{% url 'dashboard:home' %}">Ir a mi cuenta</a>
+  {% else %}
+    <a class="button button-primary" href="{% url 'accounts:login' %}">Iniciar sesión</a>
+  {% endif %}
+</section>
+{% endblock %}

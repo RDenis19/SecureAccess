@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | SecureAccess{% endblock %}
+{% block content %}
+<section class="content-panel narrow" aria-labelledby="notice-title">
+  <h1 id="notice-title">{{ title }}</h1>
+  <p class="muted">{{ description }}</p>
+  <a class="button button-outline" href="{% url 'core:home' %}">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión | SecureAccess{% endblock %}
+{% block content %}
+<section class="access-layout" aria-labelledby="login-title">
+  <aside class="access-intro" aria-label="Acerca de SecureAccess">
+    <svg viewBox="0 0 220 156" width="220" height="156" fill="none" stroke="currentColor"
+         stroke-width="1.1" stroke-linejoin="round" aria-hidden="true">
+      <path opacity=".35" d="M10 98h35l26-26H96m23 36h33l24-24h34M12 54h51l25 25h12m25 5h45l27-27h13"/>
+      <path opacity=".55" d="m111 22 47 20v32c0 29-19 51-47 65-28-14-47-36-47-65V42Z"/>
+      <path d="m111 42 31 13v19c0 20-13 35-31 46-18-11-31-26-31-46V55Z"/>
+      <circle cx="111" cy="75" r="8"/><path d="M111 83v12"/>
+      <circle cx="12" cy="54" r="3"/><circle cx="210" cy="84" r="3"/><circle cx="45" cy="98" r="3"/>
+    </svg>
+    <p class="intro-title">Tu espacio privado</p>
+    <p>Consulta tu cuenta y administra tu contraseña desde un solo lugar.</p>
+  </aside>
+  <div class="access-fields">
+    <h1 id="login-title">Iniciar sesión</h1>
+    <p class="muted">Ingresa con el usuario que te asignaron.</p>
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% include "accounts/form_fields.html" %}
+      <button class="button button-primary button-wide" type="submit">Iniciar sesión</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
