@@ -22,13 +22,32 @@ class EnvironmentTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SECUREACCESS_DB_PASSWORD"):
             postgres_database({key: value for key, value in self.dev.items() if not key.endswith("_PASSWORD")})
 
-    def test_testing_ignores_development_credentials_and_rejects_shared_test_name(self):
+    def test_testing_ignores_development_credentials(self):
         config = postgres_database(self.dev, testing=True)
         self.assertNotEqual(config["USER"], self.dev["SECUREACCESS_DB_USER"])
         self.assertEqual(config["PASSWORD"], "")
         self.assertEqual(config["TEST"], {"NAME": "test_secureaccess"})
+
+    def test_testing_rejects_run_name_without_the_test_prefix(self):
         with self.assertRaisesRegex(ValueError, "SECUREACCESS_TEST_DB_RUN_NAME"):
-            postgres_database({**self.dev, "SECUREACCESS_TEST_DB_RUN_NAME": "secureaccess_dev"}, testing=True)
+            postgres_database({**self.dev, "SECUREACCESS_TEST_DB_RUN_NAME": "otra_base"}, testing=True)
+
+    def test_testing_rejects_a_run_name_shared_with_development(self):
+        values = {
+            **self.dev,
+            "SECUREACCESS_DB_NAME": "test_secureaccess_dev",
+            "SECUREACCESS_TEST_DB_RUN_NAME": "test_secureaccess_dev",
+        }
+        with self.assertRaisesRegex(ValueError, "SECUREACCESS_TEST_DB_RUN_NAME"):
+            postgres_database(values, testing=True)
+
+    def test_testing_rejects_a_run_name_shared_with_the_test_connection(self):
+        values = {
+            "SECUREACCESS_TEST_DB_NAME": "test_secureaccess_conexion",
+            "SECUREACCESS_TEST_DB_RUN_NAME": "test_secureaccess_conexion",
+        }
+        with self.assertRaisesRegex(ValueError, "SECUREACCESS_TEST_DB_RUN_NAME"):
+            postgres_database(values, testing=True)
 
     def test_production_requires_explicit_hosts_and_secret(self):
         with self.assertRaisesRegex(ValueError, "SECUREACCESS_SECRET_KEY"):

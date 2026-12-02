@@ -25,3 +25,42 @@ jobs:
       - run: python -m ruff check .
       - run: python manage.py check --settings=config.settings.testing
       - run: python -m pytest -q --cov=config --cov=apps
+
+  postgresql:
+    name: Migraciones y persistencia en PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SECUREACCESS_TEST_DB_HOST: 127.0.0.1
+      SECUREACCESS_TEST_DB_PORT: "5432"
+      SECUREACCESS_TEST_DB_NAME: secureaccess_ci_maintenance
+      SECUREACCESS_TEST_DB_RUN_NAME: test_secureaccess_ci
+      SECUREACCESS_TEST_DB_USER: secureaccess_ci
+      PGCONNECT_TIMEOUT: "5"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements/development.txt
+      - name: Preparar el PostgreSQL nativo del ejecutor
+        shell: bash
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready -h 127.0.0.1 -p "$SECUREACCESS_TEST_DB_PORT" -t 5
+          test_password="$(python -c 'from secrets import token_hex; print(token_hex(24))')"
+          printf '::add-mask::%s\n' "$test_password"
+          sudo -u postgres psql -X --no-password --dbname=postgres --set=ON_ERROR_STOP=1 \
+            --set=test_password="$test_password" <<'SQL'
+          CREATE ROLE secureaccess_ci LOGIN CREATEDB NOSUPERUSER NOCREATEROLE PASSWORD :'test_password';
+          CREATE DATABASE secureaccess_ci_maintenance OWNER secureaccess_ci;
+          SQL
+          printf 'SECUREACCESS_TEST_DB_PASSWORD=%s\n' "$test_password" >> "$GITHUB_ENV"
+      - name: Verificar el esquema y ejecutar la integración
+        env:
+          SECUREACCESS_RUN_POSTGRES_TESTS: "1"
+        run: |
+          python manage.py makemigrations --check --dry-run --settings=config.settings.testing
+          python -m pytest -q tests/integration
