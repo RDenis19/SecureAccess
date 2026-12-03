@@ -1,66 +1,147 @@
 # SecureAccess
 
-Sistema académico en español para gestionar cuentas, roles y permisos. Incluye autenticación, gestión de sesiones y una bitácora de accesos y acciones administrativas.
+SecureAccess es una aplicación web académica en español para gestionar **cuentas, roles y permisos** y consultar una **bitácora de auditoría**. Todas las pantallas funcionan en un solo servidor Django; PostgreSQL guarda las cuentas, sesiones, permisos y eventos.
 
-Para instalarlo, levantar todas las pantallas y preparar la demostración, empieza por la [guía final de SecureAccess](docs/architecture/phase-9.md).
+- [Instalar y levantar el proyecto](#instalar-y-levantar-el-proyecto)
+- [Pantallas y permisos](#pantallas-y-permisos)
+- [Recorrido para revisar el sistema](#recorrido-para-revisar-el-sistema)
+- [Pruebas, arquitectura y guías](#pruebas-arquitectura-y-guías)
 
-## Preparar el entorno
+## Instalar y levantar el proyecto
 
-Necesitas Python 3.12, Git y PostgreSQL instalado de forma nativa. Usa un entorno virtual por proyecto. No se requiere Docker.
+Los comandos son para **Windows con PowerShell**. Necesitas **Git**, **Python 3.12**, **PostgreSQL 16** instalado de forma nativa y acceso al repositorio privado en GitHub. No necesitas Docker, Node.js ni un servidor aparte para el frontend. Si `py -3.12` no se reconoce, ejecuta `py -0p` para comprobar que Python 3.12 está registrado; si no aparece, instálalo antes de continuar.
 
-### Windows (PowerShell)
+### 1. Clonar e instalar dependencias
 
 ```powershell
+git clone https://github.com/RDenis19/SecureAccess.git
+Set-Location SecureAccess
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements/development.txt
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-### Linux
+Si ya clonaste el repositorio, abre PowerShell en la carpeta que contiene `manage.py` y comienza en `py -3.12`. En Linux, crea el entorno con `python3.12 -m venv .venv`, usa `.venv/bin/python` para los comandos de Python y copia `.env.example` a `.env` si este último no existe.
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements/development.txt
-[ -f .env ] || cp .env.example .env
+### 2. Crear la base local y completar `.env`
+
+En tu instancia **local** de PostgreSQL, abre `psql -h 127.0.0.1 -U postgres -d postgres`. Si `psql` no está en el `PATH`, usa **SQL Shell (psql)** del instalador de PostgreSQL y conéctate al servidor local con la cuenta administradora. Ejecuta esto **una sola vez** para una instalación nueva:
+
+```sql
+CREATE ROLE secureaccess_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+\password secureaccess_app
+CREATE DATABASE secureaccess_dev OWNER secureaccess_app;
+\q
 ```
 
-Completa `SECUREACCESS_SECRET_KEY` y los datos de la base de desarrollo **solo** en tu `.env` (ignorado por Git). Genera una clave en tu máquina con el Python del entorno virtual:
+En `.env`, coloca la clave generada en `SECUREACCESS_SECRET_KEY` y la contraseña que acabas de elegir en `SECUREACCESS_DB_PASSWORD`. La plantilla ya trae `secureaccess_dev` como base, `secureaccess_app` como usuario y `127.0.0.1:5432` como dirección; cámbialos si tu instancia usa otros valores. **No subas ni compartas `.env`**. La contraseña de PostgreSQL no es la de una cuenta de SecureAccess.
 
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+### 3. Verificar la conexión y aplicar migraciones
+
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py shell -c "from django.db import connection; c=connection.cursor(); c.execute('SELECT current_database(), current_user'); print(*c.fetchone())"
+.\.venv\Scripts\python.exe manage.py migrate --plan
 ```
 
-Usa una cuenta dedicada de PostgreSQL, sin privilegios de superusuario. No pongas la clave ni la contraseña de la base en GitHub. Ejecuta los siguientes comandos con el Python del entorno virtual; en Windows puedes usar `.\.venv\Scripts\python.exe` en lugar de activar la terminal.
+Con los valores de ejemplo, la consulta debe mostrar `secureaccess_dev secureaccess_app`. Si confirma que estás en tu base de desarrollo, aplica las migraciones. Si la base ya contiene datos, haz un respaldo antes.
 
-## Comprobar el proyecto sin PostgreSQL
-
-```bash
-python -m unittest discover -s tests -p test_environment.py -v
-python manage.py check --settings=config.settings.testing
-python -m pytest -q
-python -m ruff check .
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
 ```
 
-La primera comprobación solo usa la biblioteca estándar. Las pruebas rápidas no abren conexiones ni ejecutan migraciones; las de integración se omiten si no se activan.
+### 4. Crear el primer Administrador e iniciar Django
 
-## Preparar la base y levantar la portada
+Si ya tienes un **Administrador de SecureAccess**, omite la creación y la asignación del rol. En una instalación nueva, abre la consola de Django:
 
-Prepara tu base con la [guía de PostgreSQL](docs/architecture/phase-2.md). Después sigue la [guía de acceso](docs/architecture/phase-3.md) para revisar y aplicar las migraciones, crear una cuenta local y levantar el sistema.
+```powershell
+.\.venv\Scripts\python.exe manage.py shell
+```
 
-## Gestionar cuentas
+Pega el bloque siguiente en esa consola. La contraseña se pide sin mostrarla y debe cumplir las reglas de Django. Si la validación falla, la función no guarda la cuenta; ejecuta `crear_gestor()` de nuevo y elige otra contraseña. Escribe `exit()` solo después de crearla.
 
-Sigue la [guía de gestión de usuarios](docs/architecture/phase-4.md) para aplicar la migración, habilitar el gestor local y usar las nuevas pantallas.
+```python
+from getpass import getpass
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 
-Para habilitar el primer **Administrador** y asignar roles desde el sistema, sigue la [guía de roles y permisos](docs/architecture/phase-5.md).
+def crear_gestor():
+    cuenta = get_user_model()(username="gestor_demo")
+    clave = getpass("Contraseña local del gestor: ")
+    validate_password(clave, cuenta)
+    cuenta.set_password(clave)
+    cuenta.save()
 
-Para activar y consultar el registro, sigue la [guía de auditoría](docs/architecture/phase-6.md).
+crear_gestor()
+```
 
-Consulta los [hallazgos y correcciones de la fase 7](docs/architecture/phase-7.md) para conocer los cambios en la revisión de permisos.
+De vuelta en PowerShell, asigna el rol al usuario nuevo y arranca el servidor:
 
-La [guía de pruebas de la fase 8](docs/architecture/phase-8.md) explica cómo repetir los cinco casos académicos y los recorridos funcionales de SecureAccess.
+```powershell
+.\.venv\Scripts\python.exe manage.py preparar_roles --administrador gestor_demo
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
 
-## Trabajar en equipo
+Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/) e inicia sesión con `gestor_demo` y la contraseña que elegiste. El Administrador de SecureAccess **no** es superusuario de Django. Para apagar el servidor, pulsa `Ctrl+C`. `runserver` es solo para desarrollo local.
 
-- `main` es la rama principal. Para cambios nuevos, usa una rama de trabajo y acuerda la revisión antes de integrar. No necesitas crear una rama `develop` para ejecutar el proyecto.
-- GitHub Actions conserva las comprobaciones rápidas y añade un trabajo independiente para migraciones y persistencia con PostgreSQL nativo; no necesita credenciales del repositorio para la base.
-- Consulta [las decisiones de arquitectura de la fase 1](docs/architecture/phase-1.md).
+## Pantallas y permisos
+
+Todas las rutas se abren en la misma dirección local. Los permisos se comprueban en el servidor, no solo en el menú.
+
+| Pantalla | Ruta | Qué permite |
+| --- | --- | --- |
+| Portada | `/` | Conocer el sistema e ir al inicio de sesión. |
+| Iniciar sesión | `/cuentas/iniciar-sesion/` | Validar la cuenta y abrir la sesión. |
+| Mi cuenta | `/panel/` | Consultar tu propio perfil. |
+| Cambiar contraseña | `/cuentas/cambiar-contrasena/` | Cambiar tu contraseña confirmando la actual. |
+| Usuarios | `/usuarios/` | Con permiso: buscar, crear, consultar, editar, activar y desactivar cuentas. |
+| Roles y permisos | `/roles/` | Como Administrador: consultar y asignar roles. Cambiar un rol invalida las sesiones anteriores de la cuenta afectada. |
+| Auditoría | `/auditoria/` | Con permiso: consultar y filtrar los eventos, sin opciones de edición. |
+| Cerrar sesión | Botón del menú | Terminar la sesión desde cualquier pantalla autenticada. |
+
+## Recorrido para revisar el sistema
+
+1. Como **Administrador**, abre **Usuarios → Nueva cuenta** y crea una cuenta común de prueba.
+2. Abre **Roles y permisos** para revisar los perfiles y **Auditoría** para localizar el alta de la cuenta.
+3. Cierra sesión y entra como **Usuario común**. Comprueba que puedes abrir **Mi cuenta**, pero que el servidor te deniega el acceso a las vistas de administración, incluso si escribes su dirección.
+4. Usa **Cerrar sesión** y vuelve a `/panel/`. Debe pedirte iniciar sesión otra vez.
+
+La [guía de puesta en marcha y demostración](docs/architecture/phase-9.md) recoge lo validado desde una base nueva: **33 migraciones**, **siete pantallas** y **87 pruebas** con PostgreSQL. Es evidencia de ejecución local, no una certificación de seguridad ni una guía de producción.
+
+## Pruebas, arquitectura y guías
+
+### Comprobaciones rápidas
+
+Desde la raíz del repositorio, con las dependencias instaladas:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py check --settings=config.settings.testing
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .
+```
+
+Las pruebas rápidas no necesitan una conexión a PostgreSQL. Las de integración se omiten por defecto; para ejecutarlas sigue la [preparación de una base de pruebas aislada](docs/architecture/phase-2.md) y la [guía de pruebas funcionales y de seguridad](docs/architecture/phase-8.md). No uses tu base de desarrollo ni una de producción para la integración. La [configuración de GitHub Actions](.github/workflows/ci.yml) incluye comprobaciones rápidas y un trabajo independiente con PostgreSQL.
+
+### Cómo se organiza el código
+
+Una solicitud pasa por las rutas y el middleware de Django, llega a una vista que utiliza formularios o plantillas, y aplica las reglas de negocio antes de acceder a PostgreSQL mediante el ORM.
+
+| Carpeta | Contenido |
+| --- | --- |
+| [`config/`](config/) | Rutas principales y configuración de desarrollo, pruebas y producción. |
+| [`apps/`](apps/) | Cuentas, usuarios, control de acceso, auditoría, panel y funciones compartidas. |
+| [`templates/`](templates/) | Plantillas de la interfaz en español. |
+| [`tests/`](tests/) | Pruebas rápidas y de integración. |
+| [`docs/architecture/`](docs/architecture/) | Decisiones y evidencias por fase: [arquitectura](docs/architecture/phase-1.md), [roles](docs/architecture/phase-5.md), [auditoría](docs/architecture/phase-6.md), [revisión de código](docs/architecture/phase-7.md) y [demostración](docs/architecture/phase-9.md). |
+
+`main` es la rama principal. Para proponer cambios nuevos, trabaja en una rama aparte; no necesitas crear una rama `develop` para ejecutar el proyecto.
+
+### Si no arranca
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| No hay conexión con PostgreSQL | Comprueba que el servicio esté activo y que coincidan el host, el puerto y las credenciales de `.env`. |
+| Falta una tabla | Verifica que Django apunta a tu base local y revisa el plan de migraciones antes de aplicarlo. |
+| No aparece **Roles** | Comprueba que la cuenta tiene el rol **Administrador**. Inicia sesión de nuevo si el rol acaba de cambiar. |
+| El puerto 8000 está ocupado | Cambia el comando a `runserver 127.0.0.1:8001` y abre la dirección con el puerto 8001. |
