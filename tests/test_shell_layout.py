@@ -128,3 +128,22 @@ def test_anonymous_control_requires_login_and_is_not_cached(client):
     assert response.status_code == 302
     assert response.headers["Location"] == f"{reverse('accounts:login')}?next={url}"
     assert "no-store" in response.headers["Cache-Control"]
+
+
+def test_control_renders_account_metrics_without_audit_days(rf, monkeypatch):
+    from apps.dashboard.views import DashboardView
+
+    request = rf.get(reverse("dashboard:control"))
+    request.resolver_match = resolve(request.path)
+    request.user = PanelAccount()
+    overview = {"accounts": {"total": 1, "active": 1, "inactive": 0}, "role_count": 2}
+    monkeypatch.setattr("apps.dashboard.views.administration_overview", lambda _: overview)
+
+    for audit_data in ({}, {"days": []}):
+        overview.update(audit_data)
+        # No database is needed for this presentation-only example.
+        response = DashboardView.get.__wrapped__(DashboardView(), request)
+        assert response.status_code == 200
+        assert b'id="admin-overview"' in response.content
+        assert b'id="login-activity"' not in response.content
+        assert b'id="recent-activity"' not in response.content

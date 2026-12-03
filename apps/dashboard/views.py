@@ -6,6 +6,8 @@ from .services import administration_overview
 
 
 def chart_points(days):
+    if not days:
+        return ""
     totals = [day["success"] + day["failed"] for day in days]
     maximum = max(1, *totals)
     step = 576 / max(1, len(totals) - 1)
