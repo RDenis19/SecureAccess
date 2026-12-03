@@ -1,0 +1,84 @@
+{% extends "users/layout.html" %}
+{% load static %}
+{% block title %}Auditoría | SecureAccess{% endblock %}
+{% block styles %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'audit/history.css' %}">
+{% endblock %}
+{% block content %}
+<section class="user-directory" aria-labelledby="audit-title">
+  <header class="user-heading">
+    <div>
+      <h1 id="audit-title">Auditoría</h1>
+      <p class="muted">Consulta los accesos y cambios administrativos. Este registro es de solo lectura.</p>
+    </div>
+  </header>
+  <div class="user-surface">
+    <form class="user-filters" method="get" aria-label="Filtrar eventos">
+      <div>
+        <label for="audit-kind">Tipo de evento</label>
+        <select class="form-select" id="audit-kind" name="tipo">
+          <option value="">Todos los eventos</option>
+          {% for value, label in kinds %}
+            <option value="{{ value }}"{% if selected == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button button-outline" type="submit">Filtrar</button>
+      {% if selected %}<a class="button user-clear" href="{% url 'audit:history' %}">Limpiar</a>{% endif %}
+    </form>
+    {% if page_obj.object_list %}
+      <div class="table-responsive user-table-wrap" tabindex="0" role="region" aria-label="Tabla de auditoría">
+        <table class="table table-hover align-middle user-table audit-history" role="table">
+          <caption class="visually-hidden">Eventos del más reciente al más antiguo</caption>
+          <thead role="rowgroup">
+            <tr role="row"><th scope="col" role="columnheader">Evento</th>
+              <th scope="col" role="columnheader" id="audit-col-date">Fecha y hora</th>
+              <th scope="col" role="columnheader" id="audit-col-actor">Actor</th>
+              <th scope="col" role="columnheader" id="audit-col-subject">Cuenta afectada</th>
+              <th scope="col" role="columnheader" id="audit-col-address">IP de acceso</th></tr>
+          </thead>
+          <tbody role="rowgroup">
+            {% for event in page_obj.object_list %}
+              <tr role="row">
+                <th scope="row" role="rowheader">{{ event.get_kind_display }}</th>
+                <td role="cell" headers="audit-col-date" class="audit-date">
+                  <time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:"d/m/Y H:i:s" }}</time>
+                </td>
+                <td role="cell" headers="audit-col-actor">
+                  <span aria-hidden="true" class="audit-cell-label">Actor</span>
+                  {% if event.actor_id %}#{{ event.actor_id }}{% else %}Sin identificar{% endif %}
+                </td>
+                <td role="cell" headers="audit-col-subject">
+                  <span aria-hidden="true" class="audit-cell-label">Cuenta afectada</span>
+                  {% if event.subject_id %}#{{ event.subject_id }}{% else %}—{% endif %}
+                </td>
+                <td role="cell" headers="audit-col-address" class="audit-address">
+                  <span aria-hidden="true" class="audit-cell-label">IP de acceso</span>
+                  {{ event.address|default:"—" }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="user-pagination" aria-label="Páginas de auditoría">
+          {% if page_obj.has_previous %}
+            <a class="button button-outline" href="{% querystring filters page=page_obj.previous_page_number %}">Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="button button-outline" href="{% querystring filters page=page_obj.next_page_number %}">Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="user-empty">
+        <h2>No hay eventos para mostrar</h2>
+        <p class="muted">{% if selected %}Elige otro tipo de evento o limpia el filtro.{% else %}Aquí aparecerán los eventos que se registren a partir de ahora.{% endif %}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

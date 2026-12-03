@@ -12,10 +12,11 @@ def manageable_accounts(actor):
 def set_account_active(account, active):
     """The caller must hold an exclusive database row lock on this account."""
     if account.is_active == active:
-        return
+        return False
     account.is_active = active
     fields = ["is_active"]
     if not active:
         account.session_version += 1
         fields.append("session_version")
     account.save(update_fields=fields)
+    return True

@@ -7,9 +7,12 @@ from django.db.models import Q
 from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.models import User
+from apps.audit.models import EventKind
+from apps.audit.services import record_event
 
 from .forms import PROFILE_FIELDS, AccountStatusForm, CreateUserForm, EditUserForm
 from .services import manageable_accounts, set_account_active
@@ -73,6 +76,7 @@ def account_detail(request, pk):
     return render(request, "users/detail.html", {"account": managed_account(request, pk)})
 
 
+@sensitive_post_parameters("password1", "password2")
 @management_access("accounts.add_user")
 @require_http_methods(["GET", "HEAD", "POST"])
 def account_create(request):
@@ -81,6 +85,7 @@ def account_create(request):
         with transaction.atomic():
             lock_management_access(request, "accounts.add_user")
             account = form.save()
+            record_event(EventKind.USER_CREATED, actor_id=request.user.pk, subject_id=account.pk)
         messages.success(request, "La cuenta se creó.")
         return redirect("users:detail", pk=account.pk)
     return render(request, "users/form.html", {"form": form, "account": None})
@@ -96,6 +101,8 @@ def account_edit(request, pk):
             form = EditUserForm(request.POST, instance=account)
             if form.is_valid():
                 form.save(commit=False).save(update_fields=PROFILE_FIELDS)
+                if form.has_changed():
+                    record_event(EventKind.USER_UPDATED, actor_id=request.user.pk, subject_id=account.pk)
                 messages.success(request, "Los datos de la cuenta se actualizaron.")
                 return redirect("users:detail", pk=account.pk)
     else:
@@ -119,6 +126,8 @@ def account_status(request, pk):
     lock_management_access(request, "accounts.change_user", target=pk)
     account = managed_account(request, pk)
     active = form.cleaned_data["action"] == "activate"
-    set_account_active(account, active)
+    if set_account_active(account, active):
+        kind = EventKind.USER_ACTIVATED if active else EventKind.USER_DEACTIVATED
+        record_event(kind, actor_id=request.user.pk, subject_id=account.pk)
     messages.success(request, "La cuenta está activa." if active else "La cuenta está desactivada.")
     return redirect("users:detail", pk=account.pk)

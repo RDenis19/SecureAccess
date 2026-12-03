@@ -30,4 +30,4 @@ En Windows puedes usar `..venv\Scripts\python.exe` en lugar de `python`. Inicia 
 
 Solo se usan `Group` y `Permission` de Django. La migración de esta fase declara el permiso `accounts.assign_access_role`; Django lo crea al aplicar las migraciones. **Usuario común** no recibe permisos administrativos. El acceso se valida en el servidor; ocultar un enlace por sí solo no concede ni deniega permisos.
 
-La auditoría de cambios queda para la fase 6. Las pruebas con datos ficticios usan el PostgreSQL desechable de la [fase 2](phase-2.md).
+Desde la fase 6 puedes consultar los cambios de roles en [Auditoría](phase-6.md). Las pruebas con datos ficticios usan el PostgreSQL desechable de la [fase 2](phase-2.md).

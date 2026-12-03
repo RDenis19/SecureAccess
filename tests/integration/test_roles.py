@@ -50,6 +50,7 @@ def test_bootstrap_is_explicit_idempotent_and_does_not_create_accounts(django_us
         "accounts.add_user",
         "accounts.change_user",
         "accounts.assign_access_role",
+        "audit.view_auditevent",
     }
 
 

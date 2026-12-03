@@ -1,0 +1,35 @@
+.audit-history tbody th { overflow-wrap: normal; }
+.audit-cell-label { display: none; }
+
+@media (max-width: 640px) {
+  .audit-history, .audit-history tbody { display: block; }
+  .audit-history thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .audit-history tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: .4rem .6rem;
+    padding: .75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .audit-history tbody tr:last-child { border-bottom: 0; }
+  .user-table.audit-history tbody tr > :is(th, td) {
+    display: block;
+    min-inline-size: 0;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .audit-history tbody th, .audit-history .audit-date { grid-column: 1 / -1; }
+  .audit-history .audit-date { margin-bottom: .25rem; color: var(--muted); }
+  .audit-history .audit-address { overflow-wrap: anywhere; }
+  .audit-cell-label { display: block; font-size: .75rem; font-weight: 700; color: var(--muted); }
+}

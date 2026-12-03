@@ -1,10 +1,12 @@
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 
 from apps.accounts.models import User
+from apps.audit.models import EventKind
+from apps.audit.services import VIEW_AUDIT_GRANT, record_event
 
 ADMIN = "admin"
 COMMON = "common"
@@ -16,6 +18,7 @@ ADMIN_PERMISSIONS = frozenset(
         ("accounts", "user", "add_user"),
         ("accounts", "user", "change_user"),
         ("accounts", "user", "assign_access_role"),
+        VIEW_AUDIT_GRANT,
     }
 )
 
@@ -99,19 +102,21 @@ def change_role(actor, account_id, role):
     target = get_object_or_404(assignment_accounts(current.pk, groups), pk=account_id)
     if role == COMMON and not target.administrator:
         return False
-    return set_role(target, groups[role])
+    changed = set_role(target, groups[role])
+    if changed:
+        kind = EventKind.ADMIN_GRANTED if role == ADMIN else EventKind.ADMIN_REVOKED
+        record_event(kind, actor_id=current.pk, subject_id=target.pk)
+    return changed
 
 
 @transaction.atomic
 def provision_first_admin(username):
     admin, was_created = Group.objects.get_or_create(name=ROLE_NAMES[ADMIN])
     if was_created:
-        grants = Permission.objects.filter(
-            content_type__app_label="accounts",
-            content_type__model="user",
-            codename__in=[codename for _, _, codename in ADMIN_PERMISSIONS],
-        )
-        admin.permissions.set(grants)
+        wanted = Q()
+        for app_label, model, codename in ADMIN_PERMISSIONS:
+            wanted |= Q(content_type__app_label=app_label, content_type__model=model, codename=codename)
+        admin.permissions.set(Permission.objects.filter(wanted))
     Group.objects.get_or_create(name=ROLE_NAMES[COMMON])
     groups = configured_groups(lock=True)
     admin = groups[ADMIN]
@@ -126,4 +131,7 @@ def provision_first_admin(username):
         return False
     if User.objects.filter(groups=admin).exists():
         raise PermissionDenied("Ya existe un Administrador. Gestiona los roles desde la aplicación.")
-    return set_role(target, admin)
+    changed = set_role(target, admin)
+    if changed:
+        record_event(EventKind.ADMIN_GRANTED, subject_id=target.pk)
+    return changed
