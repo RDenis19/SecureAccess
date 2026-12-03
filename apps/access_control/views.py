@@ -1,9 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
+
+from apps.accounts.authorization import current_session_actor
+from apps.accounts.models import User
 
 from .forms import RoleForm
 from .services import (
@@ -16,37 +20,56 @@ from .services import (
     require_role_manager,
 )
 
+USERNAME_LIMIT = User._meta.get_field("username").max_length
+
+
+def role_reader(request):
+    actor = current_session_actor(request.user)
+    groups = configured_groups()
+    require_role_manager(actor, groups)
+    return actor, groups
+
 
 @never_cache
 @login_required
 @require_safe
+@transaction.atomic
 def role_list(request):
-    groups = configured_groups()
-    require_role_manager(request.user, groups)
-    accounts = assignment_accounts(request.user.pk, groups).order_by("username")
-    query = request.GET.get("q", "").strip()[:120]
+    actor, groups = role_reader(request)
+    accounts = assignment_accounts(actor.pk, groups).order_by("username")
+    query = request.GET.get("q", "").strip()[:USERNAME_LIMIT]
     if query:
         accounts = accounts.filter(username__icontains=query)
     page = Paginator(accounts, 15).get_page(request.GET.get("page"))
-    return render(request, "roles/list.html", {"page_obj": page, "query": query})
+    return render(
+        request, "roles/list.html", {"page_obj": page, "query": query, "username_limit": USERNAME_LIMIT}
+    )
 
 
 @never_cache
 @login_required
 @require_http_methods(["GET", "HEAD", "POST"])
 def role_change(request, pk):
-    groups = configured_groups()
-    require_role_manager(request.user, groups)
-    account = get_object_or_404(assignment_accounts(request.user.pk, groups), pk=pk)
-    current_role = ADMIN if account.administrator else COMMON
-    form = RoleForm(request.POST if request.method == "POST" else None, initial={"role": current_role})
-    if request.method == "POST" and form.is_valid():
+    form = RoleForm(request.POST) if request.method == "POST" else None
+    if form is not None and form.is_valid():
+        require_role_manager(request.user, configured_groups())
+        # The write service owns the group-first, ordered-account locking sequence.
         changed = change_role(request.user, pk, form.cleaned_data["role"])
         messages.success(
             request,
             "El rol se actualizó. La cuenta debe iniciar sesión de nuevo." if changed else "El rol no cambió.",
         )
         return redirect("roles:list")
+    return role_form_page(request, pk, form)
+
+
+@transaction.atomic
+def role_form_page(request, pk, form):
+    actor, groups = role_reader(request)
+    account = get_object_or_404(assignment_accounts(actor.pk, groups), pk=pk)
+    current_role = ADMIN if account.administrator else COMMON
+    if form is None:
+        form = RoleForm(initial={"role": current_role})
     return render(
         request,
         "roles/form.html",

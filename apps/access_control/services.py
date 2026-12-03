@@ -12,6 +12,7 @@ ADMIN = "admin"
 COMMON = "common"
 ROLE_NAMES = {ADMIN: "Administrador", COMMON: "Usuario común"}
 ASSIGN_ROLE = "accounts.assign_access_role"
+ROLE_MANAGER_PERMISSIONS = ("accounts.view_user", ASSIGN_ROLE)
 ADMIN_PERMISSIONS = frozenset(
     {
         ("accounts", "user", "view_user"),
@@ -60,7 +61,7 @@ def require_role_manager(actor, groups):
         or actor.is_superuser
         or expected != [groups[ADMIN].pk]
         or actor.user_permissions.exists()
-        or not actor.has_perms(("accounts.view_user", ASSIGN_ROLE))
+        or not actor.has_perms(ROLE_MANAGER_PERMISSIONS)
     ):
         raise PermissionDenied
 

@@ -5,10 +5,13 @@ from threading import Barrier
 import pytest
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Group, Permission
+from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import close_old_connections, connection, connections
-from django.urls import reverse
+from django.db.models.query import QuerySet
+from django.test import RequestFactory
+from django.urls import resolve, reverse
 
 from apps.access_control import views
 
@@ -70,6 +73,96 @@ def test_roles_guard_distinguishes_admin_from_technical_and_existing_accounts(
     assert client.get(reverse("users:list")).status_code == 200
     assert client.get(reverse("roles:change", args=[actor.pk])).status_code == 404
     assert client.get(reverse("roles:change", args=[tech.pk])).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("name", "has_target", "method"),
+    (
+        ("roles:list", False, "get"),
+        ("roles:change", True, "get"),
+        ("roles:change", True, "post"),
+        ("users:list", False, "get"),
+        ("users:detail", True, "get"),
+        ("users:edit", True, "head"),
+        ("users:create", False, "get"),
+    ),
+)
+@pytest.mark.parametrize("state", ("old_session", "inactive", "removed_grants"))
+def test_privileged_pages_recheck_current_identity(
+    identities, django_user_model, name, has_target, method, state
+):
+    actor, target = identities
+    path = reverse(name, args=[target.pk] if has_target else [])
+    factory = RequestFactory()
+    fields = {"role": "valor_invalido"} if method == "post" else {}
+    request = getattr(factory, method)(path, fields)
+    request.user = actor
+    match = resolve(path)
+    request.resolver_match = match
+    actor.get_all_permissions()
+    if state == "old_session":
+        django_user_model.objects.filter(pk=actor.pk).update(session_version=actor.session_version + 1)
+    elif state == "inactive":
+        django_user_model.objects.filter(pk=actor.pk).update(is_active=False)
+    else:
+        actor.groups.clear()
+
+    with pytest.raises(PermissionDenied):
+        match.func(request, *match.args, **match.kwargs)
+
+
+def test_valid_role_write_keeps_group_first_lock_order(client, identities, monkeypatch):
+    actor, target = identities
+    client.force_login(actor, backend=BACKEND)
+    locks = []
+    fetch = QuerySet._fetch_all
+
+    def observe(queryset):
+        if queryset._result_cache is None and queryset.query.select_for_update:
+            locks.append(
+                (queryset.model._meta.label, tuple(queryset.query.order_by), connection.in_atomic_block)
+            )
+        return fetch(queryset)
+
+    monkeypatch.setattr(QuerySet, "_fetch_all", observe)
+    response = client.post(reverse("roles:change", args=[target.pk]), {"role": "admin"})
+    assert response.status_code == 302
+    assert locks == [("auth.Group", ("pk",), True), ("accounts.User", ("pk",), True)]
+    target.refresh_from_db()
+    assert target.session_version == 1
+    assert list(target.groups.values_list("name", flat=True)) == [ADMIN]
+
+
+def test_roles_link_matches_the_server_policy(client, identities):
+    actor, ordinary = identities
+    ordinary.user_permissions.add(
+        *Permission.objects.filter(
+            content_type__app_label="accounts",
+            content_type__model="user",
+            codename__in=("view_user", "assign_access_role"),
+        )
+    )
+    href = f'href="{reverse("roles:list")}"'
+    client.force_login(ordinary, backend=BACKEND)
+    assert href not in client.get(reverse("dashboard:home")).content.decode()
+    assert client.get(reverse("roles:list")).status_code == 403
+
+    client.force_login(actor, backend=BACKEND)
+    assert href in client.get(reverse("dashboard:home")).content.decode()
+    assert client.get(reverse("roles:list")).status_code == 200
+
+
+def test_roles_search_accepts_the_full_supported_username(client, identities, django_user_model):
+    actor, _ = identities
+    limit = django_user_model._meta.get_field("username").max_length
+    prefix = "cuenta" + ("x" * (limit - len("cuenta") - 1))
+    wanted = new_account(django_user_model, prefix + "a")
+    new_account(django_user_model, prefix + "b")
+    client.force_login(actor, backend=BACKEND)
+    response = client.get(reverse("roles:list"), {"q": wanted.username})
+    assert response.status_code == 200
+    assert list(response.context["page_obj"].object_list) == [wanted]
+    assert f'maxlength="{limit}"' in response.content.decode()
 
 
 def test_role_assignment_rotates_sessions_then_common_can_be_managed(client, identities):

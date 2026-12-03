@@ -32,3 +32,5 @@ La bitácora nunca guarda contraseñas, tokens, identificadores de sesión, cuer
 Si solo falla el registro de un intento de inicio de sesión, el resultado de la autenticación no cambia. El servidor emite un aviso sin datos del intento; esa entrada no aparecerá en la bitácora.
 
 La pantalla no permite editar, borrar ni exportar eventos, y el servidor impide almacenar la respuesta en caché. No se activa una purga automática. Define el acceso y la retención en la operación de la base según las necesidades del proyecto; una IP no identifica necesariamente a una persona.
+
+**Si reviertes el permiso de auditoría:** revisa los permisos del grupo **Administrador** antes y después. La reversión identifica al grupo por su conjunto actual de permisos, no por el origen del permiso. Si otorgaste `view_auditevent` manualmente y el grupo coincide con ese conjunto, la reversión también puede retirarlo. En ese caso, un operador autorizado debe verificar si corresponde restaurarlo.

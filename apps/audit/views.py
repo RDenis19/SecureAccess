@@ -7,7 +7,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from apps.accounts.models import User
+from apps.accounts.authorization import current_session_actor
 
 from .models import AuditEvent, EventKind
 from .services import VIEW_AUDIT
@@ -19,15 +19,8 @@ from .services import VIEW_AUDIT
 @transaction.atomic
 def history(request):
     # RBAC changes and deactivation lock this same user row before rotating sessions.
-    reader = User.objects.select_for_update().filter(pk=request.user.pk).first()
-    if (
-        reader is None
-        or not reader.is_active
-        or reader.is_staff
-        or reader.is_superuser
-        or reader.session_version != request.user.session_version
-        or not reader.has_perm(VIEW_AUDIT)
-    ):
+    reader = current_session_actor(request.user)
+    if reader.is_staff or reader.is_superuser or not reader.has_perm(VIEW_AUDIT):
         raise PermissionDenied
 
     kind = request.GET.get("tipo", "")

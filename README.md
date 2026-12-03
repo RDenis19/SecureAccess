@@ -53,6 +53,8 @@ Para habilitar el primer **Administrador** y asignar roles desde el sistema, sig
 
 Para activar y consultar el registro, sigue la [guía de auditoría](docs/architecture/phase-6.md).
 
+Consulta los [hallazgos y correcciones de la fase 7](docs/architecture/phase-7.md) para conocer los cambios en la revisión de permisos.
+
 ## Trabajar en equipo
 
 - `main`: versión estable. `develop`: integración. Cada cambio entra por una rama `feature/…` y un Pull Request revisado por otro integrante.

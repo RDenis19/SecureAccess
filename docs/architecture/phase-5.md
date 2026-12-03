@@ -20,7 +20,7 @@ python manage.py preparar_roles --administrador nombre_usuario
 python manage.py runserver
 ```
 
-En Windows puedes usar `..venv\Scripts\python.exe` en lugar de `python`. Inicia sesión de nuevo y abre [Roles y permisos](http://127.0.0.1:8000/roles/).
+En Windows puedes usar `.\.venv\Scripts\python.exe` en lugar de `python`. Inicia sesión de nuevo y abre [Roles y permisos](http://127.0.0.1:8000/roles/).
 
 ## Cambiar el rol de una cuenta
 

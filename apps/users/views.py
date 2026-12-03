@@ -1,3 +1,5 @@
+from functools import wraps
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
@@ -10,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from apps.accounts.authorization import current_session_actor
 from apps.accounts.models import User
 from apps.audit.models import EventKind
 from apps.audit.services import record_event
@@ -19,9 +22,22 @@ from .services import manageable_accounts, set_account_active
 
 
 def management_access(*permissions):
+    required = ("accounts.view_user", *permissions)
+
     def protect(view):
-        permissioned = permission_required(("accounts.view_user", *permissions), raise_exception=True)(view)
-        return never_cache(login_required(permissioned))
+        permissioned = permission_required(required, raise_exception=True)(view)
+
+        @wraps(view)
+        def guarded(request, *args, **kwargs):
+            if request.method in {"GET", "HEAD"}:
+                with transaction.atomic():
+                    actor = current_session_actor(request.user)
+                    if not actor.has_perms(required):
+                        raise PermissionDenied
+                    return view(request, *args, **kwargs)
+            return permissioned(request, *args, **kwargs)
+
+        return never_cache(login_required(guarded))
 
     return protect
 
