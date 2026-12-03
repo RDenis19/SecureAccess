@@ -72,10 +72,51 @@
 .user-empty p, .user-action-note { margin: 0; }
 .user-action-note { margin-top: .9rem; }
 @media (max-width: 46rem) {
-  .user-table .user-contact { display: none; }
   .user-table th, .user-table td { padding-inline: .48rem; }
   .user-table th:first-child, .user-table td:first-child { padding-inline-start: .7rem; }
   .user-table :is(td, th):last-child { width: auto; }
   .user-actions { gap: .2rem; }
   .user-filters, .user-result, .user-pagination { padding-inline: .7rem; }
+}
+
+.user-directory .user-surface { min-width: 0; overflow: clip; }
+.user-directory .user-filters { background: var(--sa-background); border-bottom: 1px solid var(--sa-border); }
+.user-table-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding: 1.05rem 1.25rem .7rem;
+}
+.user-table-meta h2 { margin: 0; font-size: 1.075rem; font-weight: 700; }
+.user-table-meta .user-result { margin: 0; padding: 0; color: var(--sa-muted-text); }
+.user-directory .user-table { min-width: 36rem; }
+.user-directory .user-table thead { --bs-table-bg: var(--sa-background); }
+.user-directory .user-table tbody th { min-width: 11rem; }
+.user-directory .user-table :is(td, th):last-child { min-width: 10rem; }
+.user-directory .user-table-wrap:focus-visible { outline: 3px solid var(--sa-primary); outline-offset: -4px; }
+.user-identity { display: flex; gap: .65rem; align-items: center; }
+.user-directory .user-identity .user-avatar, .user-empty-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  color: var(--sa-primary-hover);
+  background: var(--sa-success-soft);
+  border-radius: var(--sa-radius-control);
+  font-weight: 700;
+}
+.user-directory .user-empty { display: grid; justify-items: start; gap: .65rem; padding-block: 1.6rem; }
+.user-directory .user-empty h3 { margin: 0; font-size: 1.12rem; }
+.user-scroll-hint { display: none; }
+@media (max-width: 52rem) {
+  .user-scroll-hint {
+    display: block;
+    color: var(--sa-muted-text);
+    font-size: .82rem;
+    margin: 0;
+    padding: 0 1.25rem .6rem;
+  }
 }

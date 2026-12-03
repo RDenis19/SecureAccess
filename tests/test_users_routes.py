@@ -66,3 +66,37 @@ def test_users_layout_uses_vendored_bootstrap_and_local_icons():
     assert stylesheet in html and "cdn.jsdelivr.net" not in html
     for name in ("eye", "pencil", "person-plus", "pause-circle", "play-circle"):
         assert finders.find(f"users/vendor/bootstrap-icons-1.13.2/{name}.svg")
+
+
+def render_directory(rf, accounts, **context):
+    from django.core.paginator import Paginator
+    from django.template.loader import render_to_string
+    from django.urls import resolve
+
+    from tests.test_shell_layout import PanelAccount
+
+    request = rf.get(reverse("users:list"))
+    request.resolver_match = resolve(request.path)
+    request.user = PanelAccount()
+    return render_to_string(
+        "users/list.html", {"page_obj": Paginator(accounts, 15).page(1), **context}, request=request
+    )
+
+
+def test_directory_retains_contact_in_a_keyboard_scrollable_table(rf):
+    account = User(pk=1, username="ana_demo", first_name="Ana", email="ana@example.invalid")
+    page = render_directory(rf, [account])
+
+    assert 'role="region" aria-labelledby="directory-table-title" tabindex="0"' in page
+    assert 'id="directory-table-title"' in page
+    assert "Ana" in page and "ana_demo" in page and "ana@example.invalid" in page
+    assert 'aria-label="Ver ana_demo"' in page
+    assert 'aria-label="Editar ana_demo"' not in page
+
+
+def test_directory_distinguishes_empty_list_from_no_filter_matches(rf):
+    empty = render_directory(rf, [])
+    filtered = render_directory(rf, [], query="sin datos")
+    assert "Todavía no hay cuentas gestionables" in empty
+    assert "No encontramos cuentas con estos filtros" in filtered
+    assert "Ver todas las cuentas" in filtered

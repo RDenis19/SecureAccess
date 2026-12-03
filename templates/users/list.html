@@ -5,7 +5,7 @@
   <header class="user-heading">
     <div>
       <h1 id="directory-title">Usuarios</h1>
-      <p class="muted">Consulta y administra las cuentas de SecureAccess.</p>
+      <p class="muted">Busca una cuenta y revisa su estado antes de hacer cambios.</p>
     </div>
     {% if perms.accounts.add_user %}
       <a class="button button-primary" href="{% url 'users:create' %}">
@@ -28,12 +28,16 @@
           <option value="inactive"{% if state == "inactive" %} selected{% endif %}>Inactivos</option>
         </select>
       </div>
-      <button class="button button-outline" type="submit">Aplicar</button>
+      <button class="button button-outline" type="submit">Aplicar filtros</button>
       {% if query or state %}<a class="button user-clear" href="{% url 'users:list' %}">Limpiar</a>{% endif %}
     </form>
-    <p class="user-result">{{ page_obj.paginator.count }} cuenta{{ page_obj.paginator.count|pluralize }}</p>
+    <div class="user-table-meta">
+      <h2 id="directory-table-title">Directorio de cuentas</h2>
+      <p class="user-result">{{ page_obj.paginator.count }} cuenta{{ page_obj.paginator.count|pluralize }}{% if query or state %} con estos filtros{% endif %}</p>
+    </div>
     {% if page_obj.object_list %}
-      <div class="table-responsive user-table-wrap">
+      <p class="user-scroll-hint">En pantallas estrechas, desliza la tabla para ver todas las columnas.</p>
+      <div class="table-responsive user-table-wrap" role="region" aria-labelledby="directory-table-title" tabindex="0">
         <table class="table table-hover align-middle user-table">
           <caption class="visually-hidden">Cuentas disponibles para administración</caption>
           <thead><tr><th scope="col">Usuario</th><th scope="col" class="user-contact">Correo</th>
@@ -41,8 +45,17 @@
           <tbody>
           {% for account in page_obj.object_list %}
             <tr>
-              <th scope="row"><strong>{{ account.get_username }}</strong>
-                {% if account.get_full_name %}<span class="muted">{{ account.get_full_name }}</span>{% endif %}
+              <th scope="row">
+                <div class="user-identity">
+                  <span class="user-avatar" aria-hidden="true">{% if account.first_name or account.last_name %}{{ account.first_name|slice:":1"|upper }}{{ account.last_name|slice:":1"|upper }}{% else %}{{ account.get_username|slice:":1"|upper }}{% endif %}</span>
+                  <div>
+                    {% if account.get_full_name %}
+                      <strong>{{ account.get_full_name }}</strong><span class="muted">{{ account.get_username }}</span>
+                    {% else %}
+                      <strong>{{ account.get_username }}</strong>
+                    {% endif %}
+                  </div>
+                </div>
               </th>
               <td class="user-contact">{{ account.email|default:"No registrado" }}</td>
               <td>{% include "users/status_badge.html" %}</td>
@@ -79,11 +92,17 @@
       {% endif %}
     {% else %}
       <div class="user-empty">
-        <h2>No hay cuentas para mostrar</h2>
+        <div class="user-empty-symbol">{% include "layout/icon.html" with name="users" only %}</div>
         {% if query or state %}
-          <p class="muted">Prueba otra búsqueda o limpia los filtros.</p>
+          <h3>No encontramos cuentas con estos filtros</h3>
+          <p class="muted">Prueba otro nombre, correo o estado.</p>
+          <a class="button button-outline" href="{% url 'users:list' %}">Ver todas las cuentas</a>
         {% else %}
-          <p class="muted">Las cuentas administrables aparecerán aquí.</p>
+          <h3>Todavía no hay cuentas gestionables</h3>
+          <p class="muted">Las cuentas que puedas administrar aparecerán en este directorio.</p>
+          {% if perms.accounts.add_user %}
+            <a class="button button-primary" href="{% url 'users:create' %}">Nueva cuenta</a>
+          {% endif %}
         {% endif %}
       </div>
     {% endif %}

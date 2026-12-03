@@ -17,7 +17,7 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - T1 — S1, S7 · inline · completado en esta entrega local: tokens CSS y adopción en los estilos comunes.
 - T2 — S2, S7 · inline · completado en la entrega de navegación: barra lateral, cabecera y perfil.
 - T3 — S3, S7 · inline · paneles, indicadores y actividad real implementados; riesgo 2 (visibilidad de datos administrativos), verificación independiente realizada.
-- T4 — S4, S7 · pendiente: usuarios y roles.
+- T4 — S4, S7 · inline · parcial: directorio responsivo y acciones existentes conservadas; formularios y roles pendientes.
 - T5 — S5, S7 · pendiente: auditoría, cuenta, acceso y errores.
 - T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
 
@@ -29,3 +29,5 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L4: shell autenticado, navegación por permisos existentes y cierre por POST/CSRF conservado. Prueba de plantilla: RED antes del cambio, 2/2 luego. Chrome con cuenta ficticia: escritorio y ancho móvil, controles, Escape, almacenamiento visual y ausencia de desbordamiento. Django check sin problemas, Ruff correcto, pytest 24 pasan y 65 omitidas. La revisión visual de todas las pantallas sigue pendiente.
 - L5: el panel usa la decisión de visibilidad existente y no ejecuta consultas nuevas ni muestra cifras de la maqueta. Dos pruebas RED/GREEN; 26 pasan y 65 omiten integración. Chrome confirmó cuatro variantes de perfil y ancho con datos ficticios, sin desbordamiento.
 - L6: resumen con cuentas gestionables, roles configurados, últimos siete días de autenticación y hasta seis eventos de auditoría. Se verificó el bloqueo del actor vigente, el alcance de cuentas y los casos sin autorización. 98 pruebas en PostgreSQL aislado; verificador independiente 17/17; Chrome escritorio y móvil. Sin cambios de esquema ni publicación. Gráficos nativos accesibles para estos datos; no preparado el gráfico por rol.
+- L7: revisión de 510d244 aprobada y acuse nativo registrado. Pendientes no bloqueantes separados: ordenar eventos explícitamente, desacoplar la visibilidad de auditoría del gráfico, evitar pruebas dependientes de hora real y decidir fallback para timeout de auditoría.
+- L8: directorio con iniciales y nombres, correo visible al desplazar la tabla, filtros y estados vacíos diferenciados. Las rutas, los permisos y los formularios de cambio de estado con CSRF no se tocaron. Dos pruebas RED/GREEN; 100 pruebas en PostgreSQL aislado, Chrome de escritorio y móvil, Django check, Ruff y diff check.
