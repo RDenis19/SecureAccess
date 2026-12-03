@@ -8,7 +8,7 @@ La [suite de recorridos](../../tests/integration/test_phase8_journeys.py) cubre 
 
 | Caso | Situación y acción | Resultado esperado |
 |---|---|---|
-| SEC-01 · Autenticación correcta | Inicia sesión con una cuenta ficticia activa y su contraseña correcta. | Redirección a **Mi cuenta**, perfil propio visible y sesión autenticada en PostgreSQL. La contraseña está almacenada con Argon2. |
+| SEC-01 · Autenticación correcta | Inicia sesión con una cuenta ficticia activa y su contraseña correcta. | El Administrador llega a **Inicio**; el Usuario común llega a **Mi cuenta** sin acceder al tablero administrativo. La sesión autenticada se guarda en PostgreSQL. La contraseña está almacenada con Argon2. |
 | SEC-02 · Autenticación incorrecta | Desde una sesión nueva, intenta iniciar sesión una vez con una contraseña incorrecta. | Mensaje genérico, sin sesión autenticada; el panel sigue protegido y el evento de fallo no identifica al actor. |
 | SEC-03 · Acceso no autorizado | Inicia sesión como usuario común y abre Usuarios, Roles y Auditoría. | El panel propio funciona. Las tres vistas devuelven 403 y no aparecen como enlaces en el panel. |
 | SEC-04 · Validación de entradas | Como Administrador, envía el alta sin token CSRF y, en otro caso, con confirmación de contraseña distinta. | El primer envío devuelve 403 y el segundo muestra error de validación. Ninguno crea una cuenta ni un evento de alta. |
@@ -34,9 +34,13 @@ python -m pytest -q
 
 Las cuentas, contraseñas y eventos se generan solo para el ensayo. Django crea la base de pruebas separada y la elimina al terminar. El entorno de pruebas no aplica migraciones a la base del sistema.
 
-## Resultado observado
+## Resultado histórico de la fase 8
 
 La ejecución local usó PostgreSQL 16.16, Django Axes y Argon2 con datos ficticios. Pasaron **7 de 7 recorridos dirigidos** y **87 de 87 pruebas en total**, sin omisiones. Django no encontró problemas de configuración ni migraciones pendientes de generar; Ruff también pasó. Se eliminó la base de pruebas y se detuvo PostgreSQL.
+
+## Verificación de esta rama
+
+El 3 de diciembre de 2026, la suite completa pasó con **118 pruebas**, sin omisiones, sobre PostgreSQL 16.16 desechable. También pasaron Ruff, la comprobación de Django y el chequeo de migraciones. No se usó la base de desarrollo.
 
 ## Límites
 

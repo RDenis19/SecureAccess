@@ -186,10 +186,9 @@ def test_pagination_preserves_search_and_state(django_user_model, manager):
     client = sign_in(Client(), manager)
     response = client.get(reverse("users:list"), {"q": "pagina_", "state": "active"})
     page = response.context["page_obj"]
-    assert page.number == 1 and len(page) == 15 and page.paginator.count == 17
+    assert page.number == 1 and len(page) == 10 and page.paginator.count == 17
     assert "?q=pagina_&amp;state=active&amp;page=2" in response.content.decode()
     last = client.get(reverse("users:list"), {"q": "pagina_", "state": "active", "page": "2"})
     assert list(last.context["page_obj"].object_list.values_list("username", flat=True)) == [
-        "pagina_15",
-        "pagina_16",
+        f"pagina_{n:02d}" for n in range(10, 17)
     ]

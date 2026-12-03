@@ -1,0 +1,14 @@
+<dialog class="sa-dialog" id="{{ dialog_id }}" aria-labelledby="{{ dialog_id }}-title">
+  <div class="sa-dialog-heading">
+    <div>
+      <h2 id="{{ dialog_id }}-title">{{ title }}</h2>
+      <p class="muted">{{ description }}</p>
+    </div>
+    <button type="button" class="button button-outline sa-dialog-close" data-close-dialog aria-label="Cerrar ventana" autofocus>
+      {% include "layout/icon.html" with name="close" only %}
+    </button>
+  </div>
+  <div class="sa-dialog-body">
+    {% include content_template %}
+  </div>
+</dialog>

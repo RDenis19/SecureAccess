@@ -70,7 +70,7 @@ def test_common_dashboard_limits_content_to_the_current_account(rf):
     assert 'id="admin-shortcuts"' not in page
 
 
-def test_admin_dashboard_shows_only_real_management_destinations(rf, monkeypatch):
+def test_admin_dashboard_uses_sidebar_without_duplicate_shortcuts(rf, monkeypatch):
     from apps.access_control.templatetags import role_navigation
 
     user = AdminPanelAccount()
@@ -85,10 +85,11 @@ def test_admin_dashboard_shows_only_real_management_destinations(rf, monkeypatch
 
     assert 'id="panel-title">Panel de control</h1>' in page
     assert 'aria-current="page"' in page and 'title="Inicio" aria-current="page"' in page
-    assert 'id="admin-shortcuts"' in page
+    assert 'id="admin-shortcuts"' not in page
     assert "Hola, gestor_demo." in page
-    for view in ("users:create", "users:list", "roles:list", "dashboard:home"):
+    for view in ("users:list", "roles:list", "dashboard:home"):
         assert f'href="{reverse(view)}"' in page
+    assert f'href="{reverse("users:create")}"' not in page
     assert 'id="account-summary"' not in page
 
 
@@ -103,7 +104,7 @@ def test_my_account_has_identity_and_separates_profile_from_security(rf):
     assert 'class="sa-account-initials" aria-hidden="true">AR</span>' in page
     assert 'id="account-summary"' in page and 'id="account-security"' in page
     assert "Ana Ruiz" in page and "ana@example.invalid" in page
-    assert "Los datos del perfil son de solo lectura." in page
+    assert 'class="sa-account-readonly"' in page and "Solo lectura" in page
 
 
 def test_admin_profile_never_renders_operational_dashboard(rf, monkeypatch):
@@ -147,3 +148,43 @@ def test_control_renders_account_metrics_without_audit_days(rf, monkeypatch):
         assert b'id="admin-overview"' in response.content
         assert b'id="login-activity"' not in response.content
         assert b'id="recent-activity"' not in response.content
+
+
+def test_dashboard_renders_a_neutral_ring_when_no_accounts_are_manageable():
+    page = render_to_string(
+        "dashboard/overview.html",
+        {"overview": {"accounts": {"total": 0, "active": 0, "inactive": 0}, "role_count": 2}},
+    )
+
+    assert 'class="sa-donut-track"' in page
+    assert 'class="sa-donut-value"' not in page
+    assert "<strong>0</strong><span>Cuentas</span>" in page
+    assert "Todavía no hay cuentas gestionables." in page
+
+
+def test_directory_has_shared_empty_state_and_create_dialog(rf):
+    from django.core.paginator import Paginator
+
+    from apps.users.forms import CreateUserForm
+
+    request = rf.get(reverse("users:list"))
+    request.resolver_match = resolve(request.path)
+    request.user = AdminPanelAccount()
+    request.user.has_perms = lambda permissions: False
+    page = render_to_string(
+        "users/list.html",
+        {"page_obj": Paginator([], 15).page(1), "create_form": CreateUserForm()},
+        request=request,
+    )
+
+    assert "Todavía no hay cuentas gestionables" in page
+    assert page.count('data-open-dialog="create-account-dialog"') == 2
+    assert '<dialog class="sa-dialog" id="create-account-dialog"' in page
+    assert '<div class="sa-dialog-body">' in page
+    assert f'action="{reverse("users:create")}"' in page
+    assert page.count('id="id_password1"') == 1
+    assert 'name="csrfmiddlewaretoken"' in page
+    assert page.count("data-password-icon") == 2
+    assert page.count('class="user-password-eye-open"') == 2
+    assert page.count('class="user-password-eye-closed"') == 2
+    assert 'aria-label="Mostrar la contraseña"' in page

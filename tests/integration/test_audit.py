@@ -94,7 +94,7 @@ def test_login_keeps_normal_result_if_the_audit_insert_fails(
     )
 
     if valid:
-        assert response.status_code == 302 and response.headers["Location"] == reverse("dashboard:home")
+        assert response.status_code == 302 and response.headers["Location"] == reverse("dashboard:control")
         assert client.session["_auth_user_id"] == str(user.pk)
     else:
         assert response.status_code == 200
@@ -127,9 +127,9 @@ def test_audit_reader_requires_native_grant_and_cannot_write(client, people, dja
     assert response.status_code == 200
     assert "no-store" in response.headers["Cache-Control"]
     assert "tipo=login_failed&amp;page=2" in response.content.decode()
-    assert len(response.context["page_obj"].object_list) == 25
+    assert len(response.context["page_obj"].object_list) == 10
     second = client.get(path, {"tipo": EventKind.LOGIN_FAILED, "page": 2})
-    assert len(second.context["page_obj"].object_list) == 1
+    assert len(second.context["page_obj"].object_list) == 10
     assert "Rol Administrador asignado" not in [e.get_kind_display() for e in second.context["page_obj"]]
     assert client.post(path, {"tipo": EventKind.LOGIN_FAILED}).status_code == 405
     assert AuditEvent.objects.count() == initial

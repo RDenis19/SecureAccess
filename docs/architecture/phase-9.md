@@ -56,7 +56,8 @@ Abre [SecureAccess](http://127.0.0.1:8000/) y entra como `gestor_demo`. El Admin
 | Pantalla | Dirección local | Acceso y uso |
 |---|---|---|
 | Entrada | [`/`](http://127.0.0.1:8000/) | Redirige al login o a **Mi cuenta** si la sesión ya está activa. |
-| Iniciar sesión | [`/cuentas/iniciar-sesion/`](http://127.0.0.1:8000/cuentas/iniciar-sesion/) | Valida las credenciales, abre la sesión y lleva a **Mi cuenta**. |
+| Iniciar sesión | [`/cuentas/iniciar-sesion/`](http://127.0.0.1:8000/cuentas/iniciar-sesion/) | Valida las credenciales, abre la sesión y lleva al Administrador a **Inicio**. El Usuario común llega a **Mi cuenta**. |
+| Inicio | [`/panel/inicio/`](http://127.0.0.1:8000/panel/inicio/) | Tablero administrativo con indicadores y actividad según los permisos. |
 | Mi cuenta | [`/panel/`](http://127.0.0.1:8000/panel/) | Cada usuario autenticado consulta su propio perfil. |
 | Cambiar contraseña | [`/cuentas/cambiar-contrasena/`](http://127.0.0.1:8000/cuentas/cambiar-contrasena/) | La cuenta autenticada confirma su contraseña actual y elige una nueva. |
 | Usuarios | [`/usuarios/`](http://127.0.0.1:8000/usuarios/) | Una cuenta autorizada busca, crea, consulta, edita, activa o desactiva cuentas habituales mediante las acciones de la tabla. |

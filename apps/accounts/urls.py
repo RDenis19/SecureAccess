@@ -8,7 +8,9 @@ app_name = "accounts"
 urlpatterns = [
     path(
         "iniciar-sesion/",
-        LoginView.as_view(template_name="accounts/login.html", form_class=SignInForm),
+        LoginView.as_view(
+            template_name="accounts/login.html", form_class=SignInForm, next_page="dashboard:control"
+        ),
         name="login",
     ),
     path("cerrar-sesion/", LogoutView.as_view(), name="logout"),

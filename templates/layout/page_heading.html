@@ -1,0 +1,10 @@
+<header class="user-heading sa-page-heading">
+  <div class="sa-page-heading-main">
+    {% if icon %}<span class="sa-icon-tile">{% include "layout/icon.html" with name=icon only %}</span>{% endif %}
+    <div>
+      <h1 id="{{ heading_id }}">{{ title }}</h1>
+      <p class="muted">{{ description }}</p>
+    </div>
+  </div>
+  {% if action_template %}{% include action_template %}{% endif %}
+</header>

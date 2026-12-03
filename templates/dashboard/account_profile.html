@@ -2,13 +2,13 @@
   <section class="sa-panel-card" aria-labelledby="account-summary">
     <div class="sa-panel-card-heading">
       <h2 id="account-summary">Datos de mi cuenta</h2>
-      <p>Los datos del perfil son de solo lectura.</p>
+      <span class="sa-account-readonly">{% include "layout/icon.html" with name="lock" only %} Solo lectura</span>
     </div>
     <div class="sa-account-identity">
       <span class="sa-account-initials" aria-hidden="true">{% if user.first_name or user.last_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":1"|upper }}{% endif %}</span>
       <div>
         <strong>{{ user.get_full_name|default:user.username }}</strong>
-        <span>{% if show_roles %}Administrador de SecureAccess{% else %}Perfil personal{% endif %}</span>
+        <span>{% if show_roles %}Administrador de IdentiCore{% else %}Perfil personal{% endif %}</span>
       </div>
     </div>
     <dl class="sa-panel-data sa-account-data">
@@ -20,18 +20,16 @@
 
   <section class="sa-panel-card" aria-labelledby="account-security">
     <div class="sa-panel-card-heading">
-      <span class="sa-account-security-icon">{% include "layout/icon.html" with name="shield" only %}</span>
-      <h2 id="account-security">Seguridad de la cuenta</h2>
-      <p>Revisa tu acceso y actualiza tu contraseña.</p>
+      <h2 id="account-security">{% include "layout/icon.html" with name="shield" only %} Seguridad de la cuenta</h2>
     </div>
-    <dl class="sa-panel-data">
+    <dl class="sa-panel-data sa-account-access">
       <div>
         <dt>Último inicio de sesión</dt>
         <dd>{% if user.last_login %}<time datetime="{{ user.last_login|date:'c' }}">{{ user.last_login|date:"d/m/Y, H:i" }}</time>{% else %}Sin registro{% endif %}</dd>
       </div>
     </dl>
     <div class="sa-panel-footer">
-      <a class="button button-outline" href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
+      <a class="button button-outline" href="{% url 'accounts:password_change' %}">{% include "layout/icon.html" with name="lock" only %} Cambiar contraseña</a>
     </div>
   </section>
 </div>

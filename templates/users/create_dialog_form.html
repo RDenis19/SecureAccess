@@ -1,0 +1,2 @@
+{% url 'users:create' as create_url %}
+{% include "users/account_form.html" with form=create_form form_action=create_url in_dialog=True %}

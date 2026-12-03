@@ -35,7 +35,7 @@ def test_login_rotates_session_and_does_not_accept_an_external_return(client, ac
     response = login(client, account, next="https://otro-sitio.invalid/")
     current = client.session.session_key
 
-    assert response.headers["Location"] == reverse("dashboard:home")
+    assert response.headers["Location"] == reverse("dashboard:control")
     assert previous != current and not Session.objects.filter(session_key=previous).exists()
     cookie = response.cookies[settings.SESSION_COOKIE_NAME]
     assert cookie["httponly"] and cookie["samesite"] == "Lax" and not cookie["expires"]

@@ -46,14 +46,25 @@ def sign_in(browser, settings, username, password, *, secure=False):
     return send_form(browser, settings, path, {"username": username, "password": password}, secure=secure)
 
 
+def test_valid_admin_login_opens_dashboard_directly(browser, settings, manager):
+    user, password = manager
+    result = sign_in(browser, settings, user.username, password)
+    assert result.status_code == 302 and result.headers["Location"] == reverse("dashboard:control")
+    assert browser.session["_auth_user_id"] == str(user.pk)
+
+    panel = browser.get(result.headers["Location"])
+    assert panel.status_code == 200 and b'id="admin-overview"' in panel.content
+
+
 def test_valid_login_opens_the_own_account_and_creates_a_session(browser, settings, account):
     user, password = account
     result = sign_in(browser, settings, user.username, password)
-    assert result.status_code == 302 and result.headers["Location"] == reverse("dashboard:home")
+    assert result.status_code == 302 and result.headers["Location"] == reverse("dashboard:control")
     assert browser.session["_auth_user_id"] == str(user.pk)
     assert Session.objects.filter(session_key=browser.session.session_key).exists()
     assert identify_hasher(user.password).algorithm == "argon2"
-    panel = browser.get(reverse("dashboard:home"))
+    panel = browser.get(result.headers["Location"], follow=True)
+    assert panel.redirect_chain == [(reverse("dashboard:home"), 302)]
     assert panel.status_code == 200 and user.username in panel.content.decode()
 
 

@@ -1,18 +1,13 @@
 {% extends "roles/layout.html" %}
-{% block title %}Roles y permisos | SecureAccess{% endblock %}
+{% block title %}Roles y permisos | IdentiCore{% endblock %}
 {% block content %}
 <section class="sa-roles" aria-labelledby="roles-title">
-  <header class="user-heading">
-    <div>
-      <h1 id="roles-title">Roles y permisos</h1>
-      <p class="muted">Revisa qué permite cada rol y administra el acceso de las cuentas activas.</p>
-    </div>
-  </header>
-  <section aria-labelledby="role-catalog-title">
-    <h2 id="role-catalog-title">Qué permite cada rol</h2>
+  {% include "layout/page_heading.html" with heading_id="roles-title" title="Roles y permisos" description="Revisa qué permite cada rol y administra el acceso de las cuentas activas." icon="shield" %}
+  <section class="user-surface sa-role-guide" aria-labelledby="role-catalog-title">
+    <h2 id="role-catalog-title">{% include "layout/icon.html" with name="layers" only %} Qué permite cada rol</h2>
     <div class="sa-role-catalog">
       <article class="sa-role-card">
-        <div class="sa-role-card-icon">{% include "layout/icon.html" with name="shield" only %}</div>
+        <span class="sa-icon-tile">{% include "layout/icon.html" with name="shield" only %}</span>
         <h3>Administrador</h3>
         <p>Administra el acceso al sistema.</p>
         <ul>
@@ -22,7 +17,7 @@
         </ul>
       </article>
       <article class="sa-role-card">
-        <div class="sa-role-card-icon">{% include "layout/icon.html" with name="account" only %}</div>
+        <span class="sa-icon-tile">{% include "layout/icon.html" with name="account" only %}</span>
         <h3>Usuario común</h3>
         <p>Gestiona los datos de su propia cuenta.</p>
         <ul>
@@ -35,7 +30,7 @@
   <section class="sa-role-assign user-surface" aria-labelledby="role-assignment-title">
     <div class="sa-role-section-heading">
       <div>
-        <h2 id="role-assignment-title">Asignación de roles</h2>
+        <h2 id="role-assignment-title">{% include "layout/icon.html" with name="users" only %} Asignación de roles</h2>
         <p class="muted">Solo aparecen las cuentas cuyo rol puedes cambiar.</p>
       </div>
       <p class="sa-role-count">{{ page_obj.paginator.count }} cuenta{{ page_obj.paginator.count|pluralize }}{% if query %} con esta búsqueda{% endif %}</p>
@@ -46,7 +41,7 @@
         <input class="form-control" id="role-query" name="q" type="search" value="{{ query }}" maxlength="{{ username_limit }}"
                placeholder="Nombre de usuario">
       </div>
-      <button class="button button-outline" type="submit">Buscar</button>
+      <button class="button button-outline" type="submit">{% include "layout/icon.html" with name="search" only %} Buscar</button>
       {% if query %}<a class="button user-clear" href="{% url 'roles:list' %}">Limpiar</a>{% endif %}
     </form>
     {% if page_obj.object_list %}
@@ -76,28 +71,13 @@
           </tbody>
         </table>
       </div>
-      {% if page_obj.has_other_pages %}
-        <nav class="user-pagination" aria-label="Páginas de asignación de roles">
-          {% if page_obj.has_previous %}
-            <a class="button button-outline" href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>
-          {% endif %}
-          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-          {% if page_obj.has_next %}
-            <a class="button button-outline" href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Siguiente</a>
-          {% endif %}
-        </nav>
-      {% endif %}
+      {% include "layout/pagination.html" with pagination_label="Páginas de asignación de roles" %}
     {% else %}
-      <div class="sa-role-empty">
-        {% if query %}
-          <h3>No encontramos cuentas con esa búsqueda</h3>
-          <p class="muted">Prueba con otro nombre de usuario o limpia la búsqueda.</p>
-          <a class="button button-outline" href="{% url 'roles:list' %}">Ver todas las cuentas</a>
-        {% else %}
-          <h3>No hay cuentas disponibles para cambiar de rol</h3>
-          <p class="muted">Aquí aparecerán las cuentas activas que admitan un cambio de rol.</p>
-        {% endif %}
-      </div>
+      {% if query %}
+        {% include "layout/empty_state.html" with icon="search" title="No encontramos cuentas con esa búsqueda" description="Prueba con otro nombre de usuario o limpia la búsqueda." action_template="roles/clear_search.html" %}
+      {% else %}
+        {% include "layout/empty_state.html" with icon="users" title="No hay cuentas disponibles para cambiar de rol" description="Aquí aparecerán las cuentas activas que admitan un cambio de rol." %}
+      {% endif %}
     {% endif %}
   </section>
 </section>

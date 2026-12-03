@@ -97,12 +97,12 @@ def test_sign_in_keeps_django_fields_and_a_local_password_toggle(client):
     response = client.get(path, {"next": reverse("dashboard:home")})
     html = response.content.decode()
 
-    assert "Bienvenido de nuevo" in html
+    assert "Bienvenido a IdentiCore" in html
     assert 'class="sa-public sa-signin-screen"' in html
     assert 'class="sa-signin-eye-open"' in html and 'class="sa-signin-eye-closed"' in html
     assert 'id="sa-navigation"' not in html
     assert 'type="password" name="password"' in html
-    assert 'aria-controls="id_password"' in html and 'data-password-label="la contraseña"' in html
+    assert 'aria-controls="id_password"' in html and 'data-signin-eye' in html
     assert f'name="next" value="{reverse("dashboard:home")}"' in html
     assert 'name="csrfmiddlewaretoken"' in html
 
@@ -126,3 +126,16 @@ def test_error_views_show_safe_recovery_without_internal_details(client, rf, set
         assert "Volver al inicio" in html
         assert "dato interno ficticio" not in html
     assert "sa-navigation" not in broken.content.decode()
+
+
+def test_successful_login_defaults_to_inicio(client, monkeypatch):
+    from types import SimpleNamespace
+
+    account = SimpleNamespace(is_active=True)
+    monkeypatch.setattr("django.contrib.auth.forms.authenticate", lambda request, **kwargs: account)
+    monkeypatch.setattr("django.contrib.auth.views.auth_login", lambda request, user: None)
+
+    response = client.post(reverse("accounts:login"), {"username": "demo", "password": "example"})
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == reverse("dashboard:control")

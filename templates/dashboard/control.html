@@ -1,25 +1,20 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Panel de control | SecureAccess{% endblock %}
+{% block title %}Panel de control | IdentiCore{% endblock %}
 {% block styles %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'dashboard/panel.css' %}">
-  <link rel="stylesheet" href="{% static 'dashboard/control.css' %}">
+  <link rel="stylesheet" href="{% static 'dashboard/control.css' %}?v=2">
 {% endblock %}
 {% block content %}
 <div class="sa-panel-page sa-control-page">
   <header class="sa-control-intro">
-    <h1 id="panel-title">Panel de control</h1>
-    <p class="muted">Hola, {{ user.first_name|default:user.username }}. Supervisa la actividad y los accesos del sistema.</p>
+    <span class="sa-control-emblem">{% include "layout/icon.html" with name="shield" only %}</span>
+    <div><h1 id="panel-title">Panel de control</h1>
+    <p class="muted">Hola, {{ user.first_name|default:user.username }}. Supervisa la actividad y los accesos del sistema.</p></div>
   </header>
   {% if overview %}
     {% include "dashboard/overview.html" %}
   {% endif %}
-  <nav class="sa-control-links" id="admin-shortcuts" aria-label="Accesos rápidos">
-    <a href="{% url 'users:list' %}">Gestionar usuarios</a>
-    {% if perms.accounts.view_user and perms.accounts.add_user %}<a href="{% url 'users:create' %}">Nueva cuenta</a>{% endif %}
-    <a href="{% url 'roles:list' %}">Roles y permisos</a>
-    {% if overview.days %}<a href="{% url 'audit:history' %}">Consultar auditoría</a>{% endif %}
-  </nav>
 </div>
 {% endblock %}

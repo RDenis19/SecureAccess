@@ -1,12 +1,49 @@
-.sa-account-section { align-items: start; }
+.sa-account-page { gap: 1rem; }
+.sa-account-intro {
+  justify-content: start; align-items: center; flex-wrap: nowrap; gap: .75rem;
+  padding: .3rem 0; border: 0;
+}
+.sa-account-intro > div { min-width: 0; }
+.sa-account-intro .sa-panel-symbol { flex: none; width: 2.75rem; height: 2.75rem; margin: 0; }
+.sa-account-intro h1 { font-size: var(--sa-page-title-size); }
+.sa-account-section { align-items: start; gap: 1rem; }
+.sa-account-page .sa-account-section { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.sa-account-section .sa-panel-card {
+  --account-inset: clamp(.85rem, 2vw, 1.2rem);
+  padding: var(--account-inset);
+}
+.sa-account-section .sa-panel-card-heading {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .45rem .65rem; padding: 0 0 .8rem;
+}
+.sa-account-section .sa-panel-card-heading h2 { display: inline-flex; align-items: center; gap: .45rem; margin: 0; }
+.sa-account-section .sa-icon { color: var(--sa-primary-hover); }
+.sa-account-readonly {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .6rem;
+  color: var(--sa-muted-text); background: var(--sa-background); border: 1px solid var(--sa-border);
+  border-radius: 2rem; font-size: .8rem; font-weight: 650;
+}
+.sa-account-readonly .sa-icon, .sa-account-section .sa-panel-footer .sa-icon { width: 1rem; height: 1rem; }
+.sa-account-section .sa-panel-data { padding: 0; }
+.sa-account-section .sa-panel-data div { gap: .2rem .75rem; padding-block: .65rem; }
+.sa-account-section .sa-panel-data dd { min-width: 0; }
+.sa-account-section .sa-panel-footer { padding: .75rem 0 0; }
+.sa-account-access {
+  background: var(--sa-background); border: 1px solid var(--sa-border); border-radius: .75rem;
+}
+.sa-account-section .sa-account-access div { padding: .75rem; border: 0; }
+@media (max-width: 62rem) {
+  .sa-account-page .sa-account-section { grid-template-columns: minmax(0, 1fr); }
+}
 #account-summary { scroll-margin-top: 5.25rem; }
 .sa-account-identity {
   display: flex;
   align-items: center;
   gap: .85rem;
   flex-wrap: wrap;
-  margin: 0 1.375rem 1rem;
-  padding: .85rem;
+  margin: 0 0 .85rem;
+  padding: .75rem;
+  border: 1px solid var(--sa-border);
   border-radius: var(--sa-radius-control);
   background: var(--sa-background);
 }
@@ -28,7 +65,6 @@
   margin-bottom: .6rem;
   border-radius: var(--sa-radius-control);
 }
-.sa-account-data { padding-bottom: .6rem; }
 .sa-password-page { max-width: 60rem; margin-inline: auto; }
 .sa-password-heading { margin-bottom: 1.25rem; }
 .sa-password-heading a { display: inline-block; margin-bottom: .65rem; color: var(--sa-primary-hover); text-underline-offset: .2em; }

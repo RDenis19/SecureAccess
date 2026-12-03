@@ -1,0 +1,18 @@
+{% if page_obj.has_other_pages %}
+  <nav class="sa-pagination" aria-label="{{ pagination_label }}">
+    <span class="sa-pagination-range">{{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ page_obj.paginator.count }}</span>
+    <div class="sa-pagination-controls">
+      {% if page_obj.has_previous %}
+        <a class="button button-outline" rel="prev" href="{% querystring filters page=page_obj.previous_page_number %}">
+          {% include "layout/icon.html" with name="arrow-left" only %} Anterior
+        </a>
+      {% endif %}
+      <span aria-current="page">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="button button-outline" rel="next" href="{% querystring filters page=page_obj.next_page_number %}">
+          Siguiente {% include "layout/icon.html" with name="arrow-right" only %}
+        </a>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}

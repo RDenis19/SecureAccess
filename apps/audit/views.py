@@ -1,6 +1,5 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import QueryDict
 from django.shortcuts import render
@@ -8,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.accounts.authorization import current_session_actor
+from apps.core.pagination import table_page
 
 from .models import AuditEvent, EventKind
 from .services import VIEW_AUDIT
@@ -29,7 +29,7 @@ def history(request):
     if kind in EventKind.values:
         entries = entries.filter(kind=kind)
         filters["tipo"] = kind
-    page = Paginator(entries, 25).get_page(request.GET.get("page"))
+    page = table_page(entries, request.GET.get("page"))
     return render(
         request,
         "audit/history.html",

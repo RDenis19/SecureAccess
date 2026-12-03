@@ -1,0 +1,48 @@
+{% load static %}
+  <form class="user-editor-card" method="post"{% if form_action %} action="{{ form_action }}"{% endif %}>
+    {% csrf_token %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    {% if form.non_field_errors %}
+      <div class="feedback error" role="alert">{{ form.non_field_errors }}</div>
+    {% elif form.errors %}
+      <p class="feedback error" role="alert">Revisa los campos marcados antes de continuar.</p>
+    {% endif %}
+
+    <fieldset class="user-editor-section">
+      <legend>Información personal</legend>
+      <div class="user-editor-grid">
+        {% include "users/editor_field.html" with field=form.first_name only %}
+        {% include "users/editor_field.html" with field=form.last_name only %}
+        {% include "users/editor_field.html" with field=form.email only %}
+      </div>
+    </fieldset>
+
+    <fieldset class="user-editor-section">
+      <legend>Información de cuenta</legend>
+      <div class="user-editor-grid">
+        {% include "users/editor_field.html" with field=form.username only %}
+        {% if account %}
+          <dl class="user-editor-state">
+            <div><dt>Estado actual</dt><dd>{% include "users/status_badge.html" %}</dd></div>
+          </dl>
+        {% endif %}
+      </div>
+    </fieldset>
+
+    {% if form.password1 and form.password2 %}
+      <fieldset class="user-editor-section">
+        <legend>Credenciales</legend>
+        <div class="user-editor-grid">
+          {% include "users/editor_field.html" with field=form.password1 password=True password_label="la contraseña" only %}
+          {% include "users/editor_field.html" with field=form.password2 password=True password_label="la confirmación de contraseña" only %}
+        </div>
+      </fieldset>
+      <script src="{% static 'users/password-visibility.js' %}" defer></script>
+    {% endif %}
+
+    <div class="actions user-editor-actions">
+      {% if in_dialog %}<button class="button button-outline" type="button" data-close-dialog>Cancelar</button>
+      {% else %}<a class="button button-outline" href="{% if account %}{% url 'users:detail' account.pk %}{% else %}{% url 'users:list' %}{% endif %}">Cancelar</a>{% endif %}
+      <button class="button button-primary" type="submit">{% if account %}Guardar cambios{% else %}Crear cuenta{% endif %}</button>
+    </div>
+  </form>

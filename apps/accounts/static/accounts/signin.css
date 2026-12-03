@@ -1,0 +1,102 @@
+.sa-signin-screen {
+  background: radial-gradient(ellipse at 15% 100%, #c7efef, transparent 55%), #edf5fa;
+}
+.sa-signin-main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --signin-gutter-block: clamp(.75rem, 3svh, 2rem);
+  padding: var(--signin-gutter-block) clamp(.8rem, 5vw, 4rem);
+}
+.sa-signin-main::before, .sa-signin-main::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(70vw, 64rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(2rem, 7vw, 7rem) solid rgb(0 182 144 / 10%);
+}
+.sa-signin-main::before { inset: -54% -23% auto auto; }
+.sa-signin-main::after { inset: auto auto -65% -23%; }
+.sa-signin {
+  width: min(100%, 58rem);
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  border-radius: 1.1rem;
+  overflow: clip;
+  background: #fcfdfe;
+  box-shadow: 0 24px 65px rgb(15 75 102 / 22%);
+}
+.sa-signin-brand {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .9rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: #fff;
+  background: radial-gradient(ellipse at 96% 0%, #005c61, transparent 65%), #061827;
+}
+.sa-signin-artwork { display: block; width: min(100%, 19rem, max(10rem, calc(100svh - 10rem))); height: auto; object-fit: contain; }
+.sa-signin-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: clamp(.78rem, 1.2vw, .95rem);
+}
+.sa-signin-features li { display: grid; justify-items: center; align-content: start; gap: .45rem; padding: .25rem; }
+.sa-signin-features li + li { border-inline-start: 1px solid rgb(0 217 207 / 30%); }
+.sa-signin-features svg { color: #41efcc; width: 1.6rem; height: 1.6rem; }
+.sa-signin-fields { min-width: 0; display: grid; place-items: center; padding: clamp(1rem, 3vw, 2rem); }
+.sa-signin-card { width: min(100%, 23rem); }
+.sa-signin-emblem {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: .8rem;
+  background: linear-gradient(145deg, #e1faeb, #c3edf3);
+  color: #075c52;
+  margin-bottom: .75rem;
+}
+.sa-signin-emblem svg { width: 59%; height: 59%; }
+.sa-signin-card h1 { font-size: var(--sa-page-title-size); color: #0b1530; }
+.sa-signin-card > p { font-size: .9375rem; margin-bottom: 1rem; }
+.sa-signin-card .form-field { margin-bottom: .85rem; }
+.sa-signin-card .sa-signin-label { display: flex; align-items: center; gap: .45rem; }
+.sa-signin-label svg { color: #07505b; }
+.sa-signin-input { position: relative; }
+.sa-signin-card .sa-signin-input input { min-height: var(--sa-control-height); border-radius: var(--sa-radius-control); }
+.sa-signin-input input::placeholder { color: #52647c; opacity: 1; }
+.sa-signin-password input { padding-inline-end: calc(var(--sa-control-height) + .5rem); }
+.sa-signin-eye {
+  display: grid; place-items: center; position: absolute; inset-inline-end: 0; inset-block-start: 50%; translate: 0 -50%;
+  width: var(--sa-control-height); height: var(--sa-control-height); padding: 0; border: 0; border-radius: .65rem;
+  background: transparent; cursor: pointer;
+}
+.sa-signin-eye:hover { background: #e2f6ef; }
+.sa-signin-eye:focus-visible { outline: 2px solid var(--sa-primary); outline-offset: -3px; }
+.sa-signin-eye[hidden], .sa-signin-eye-closed, .sa-signin-eye[data-visible="true"] .sa-signin-eye-open { display: none; }
+.sa-signin-eye[data-visible="true"] .sa-signin-eye-closed { display: block; }
+.sa-signin-submit {
+  min-height: var(--sa-control-height); gap: .55rem;
+  background: linear-gradient(103deg, #087b50, #004d50);
+  box-shadow: 0 10px 24px rgb(0 110 80 / 18%);
+}
+.sa-signin-submit:hover { background: #075a4c; }
+@media (max-height: 43rem) {
+  .sa-signin-fields { padding-block: 1rem; }
+}
+@media (max-width: 46rem), (max-width: 64rem) and (max-height: 34rem) {
+  .sa-signin { grid-template-columns: minmax(0, 1fr); min-height: auto; border-radius: 1.25rem; }
+  .sa-signin-brand { display: none; }
+}

@@ -1,0 +1,6 @@
+{% if create_form %}
+  <a class="button button-primary" href="{% url 'users:create' %}" data-open-dialog="create-account-dialog"
+     aria-haspopup="dialog">
+    {% include "users/icon.html" with icon="add" only %} Nueva cuenta
+  </a>
+{% endif %}

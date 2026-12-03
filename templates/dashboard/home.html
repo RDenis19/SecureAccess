@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Mi cuenta | SecureAccess{% endblock %}
+{% block title %}Mi cuenta | IdentiCore{% endblock %}
 {% block styles %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'dashboard/panel.css' %}">
-  <link rel="stylesheet" href="{% static 'accounts/profile.css' %}">
+  <link rel="stylesheet" href="{% static 'accounts/profile.css' %}?v=2">
 {% endblock %}
 {% block content %}
-<div class="sa-panel-page">
-  <header class="sa-panel-intro">
+<div class="sa-panel-page sa-account-page">
+  <header class="sa-panel-intro sa-account-intro">
+    <span class="sa-panel-symbol">{% include "layout/icon.html" with name="account" only %}</span>
     <div>
       <h1 id="panel-title">Mi cuenta</h1>
       <p>Hola, {{ user.first_name|default:user.username }}. Consulta tu perfil y revisa la información de tu acceso.</p>

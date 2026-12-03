@@ -10,13 +10,13 @@ def test_audit_history_requires_authentication_and_disables_caching(client):
     assert "no-store" in response.headers["Cache-Control"]
 
 
-def render_history(rf, events, selected=None):
-    from django.core.paginator import Paginator
+def render_history(rf, events, selected=None, number=1):
     from django.http import QueryDict
     from django.template.loader import render_to_string
     from django.urls import resolve
 
     from apps.audit.models import EventKind
+    from apps.core.pagination import table_page
     from tests.test_shell_layout import PanelAccount
 
     request = rf.get(reverse("audit:history"), {"tipo": selected} if selected else None)
@@ -28,7 +28,7 @@ def render_history(rf, events, selected=None):
     return render_to_string(
         "audit/history.html",
         {
-            "page_obj": Paginator(events, 25).page(1),
+            "page_obj": table_page(events, number),
             "kinds": EventKind.choices,
             "selected": selected,
             "filters": filters,
@@ -61,3 +61,15 @@ def test_audit_empty_states_distinguish_filter_from_empty_history(rf):
     filtered = render_history(rf, [], "login_failed")
     assert "No hay eventos de este tipo" in filtered
     assert "Ver todos los eventos" in filtered
+
+
+def test_audit_pagination_keeps_filter_and_marks_middle_page(rf):
+    from apps.audit.models import AuditEvent, EventKind
+
+    events = [AuditEvent(kind=EventKind.LOGIN_FAILED) for _ in range(22)]
+    page = render_history(rf, events, EventKind.LOGIN_FAILED, 2)
+
+    assert 'aria-current="page">Página 2 de 3' in page
+    assert "tipo=login_failed&amp;page=1" in page
+    assert "tipo=login_failed&amp;page=3" in page
+    assert "11–20 de 22" in page

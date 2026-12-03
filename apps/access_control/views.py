@@ -1,13 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
+from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.accounts.authorization import current_session_actor
 from apps.accounts.models import User
+from apps.core.pagination import table_page
 
 from .forms import RoleForm
 from .services import (
@@ -38,11 +39,15 @@ def role_list(request):
     actor, groups = role_reader(request)
     accounts = assignment_accounts(actor.pk, groups).order_by("username")
     query = request.GET.get("q", "").strip()[:USERNAME_LIMIT]
+    filters = QueryDict(mutable=True)
     if query:
+        filters["q"] = query
         accounts = accounts.filter(username__icontains=query)
-    page = Paginator(accounts, 15).get_page(request.GET.get("page"))
+    page = table_page(accounts, request.GET.get("page"))
     return render(
-        request, "roles/list.html", {"page_obj": page, "query": query, "username_limit": USERNAME_LIMIT}
+        request,
+        "roles/list.html",
+        {"page_obj": page, "query": query, "username_limit": USERNAME_LIMIT, "filters": filters},
     )
 
 

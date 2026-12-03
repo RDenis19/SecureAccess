@@ -1,0 +1,6 @@
+<div class="sa-empty-state">
+  <div class="sa-empty-orbit"><span class="sa-icon-tile">{% include "layout/icon.html" with name=icon only %}</span></div>
+  <h3>{{ title }}</h3>
+  <p class="muted">{{ description }}</p>
+  {% if action_template %}{% include action_template %}{% endif %}
+</div>

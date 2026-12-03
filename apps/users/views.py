@@ -3,7 +3,6 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import QueryDict
@@ -16,6 +15,7 @@ from apps.accounts.authorization import current_session_actor
 from apps.accounts.models import User
 from apps.audit.models import EventKind
 from apps.audit.services import record_event
+from apps.core.pagination import table_page
 
 from .forms import PROFILE_FIELDS, AccountStatusForm, CreateUserForm, EditUserForm
 from .services import manageable_accounts, set_account_active
@@ -80,10 +80,11 @@ def account_list(request):
     if state:
         filters["state"] = state
         accounts = accounts.filter(is_active=(state == "active"))
-    page = Paginator(accounts, 15).get_page(request.GET.get("page"))
-    return render(
-        request, "users/list.html", {"page_obj": page, "query": query, "state": state, "filters": filters}
-    )
+    page = table_page(accounts, request.GET.get("page"))
+    context = {"page_obj": page, "query": query, "state": state, "filters": filters}
+    if request.user.has_perm("accounts.add_user"):
+        context["create_form"] = CreateUserForm()
+    return render(request, "users/list.html", context)
 
 
 @management_access()

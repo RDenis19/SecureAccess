@@ -1,6 +1,6 @@
-# SecureAccess
+# IdentiCore
 
-SecureAccess es una aplicación web académica en español para gestionar **cuentas, roles y permisos** y consultar una **bitácora de auditoría**. Todas las pantallas funcionan en un solo servidor Django; PostgreSQL guarda las cuentas, sesiones, permisos y eventos.
+IdentiCore es una aplicación web académica en español para gestionar **cuentas, roles y permisos** y consultar una **bitácora de auditoría**. Todas las pantallas funcionan en un solo servidor Django; PostgreSQL guarda las cuentas, sesiones, permisos y eventos.
 
 - [Instalar y levantar el proyecto](#instalar-y-levantar-el-proyecto)
 - [Pantallas y permisos](#pantallas-y-permisos)
@@ -14,8 +14,8 @@ Los comandos son para **Windows con PowerShell**. Necesitas **Git**, **Python 3.
 ### 1. Clonar e instalar dependencias
 
 ```powershell
-git clone https://github.com/RDenis19/SecureAccess.git
-Set-Location SecureAccess
+git clone https://github.com/RDenis19/SecureAccess.git IdentiCore
+Set-Location IdentiCore
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements/development.txt
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
@@ -35,7 +35,7 @@ CREATE DATABASE secureaccess_dev OWNER secureaccess_app;
 \q
 ```
 
-En `.env`, coloca la clave generada en `SECUREACCESS_SECRET_KEY` y la contraseña que acabas de elegir en `SECUREACCESS_DB_PASSWORD`. La plantilla ya trae `secureaccess_dev` como base, `secureaccess_app` como usuario y `127.0.0.1:5432` como dirección; cámbialos si tu instancia usa otros valores. **No subas ni compartas `.env`**. La contraseña de PostgreSQL no es la de una cuenta de SecureAccess.
+En `.env`, coloca la clave generada en `SECUREACCESS_SECRET_KEY` y la contraseña que acabas de elegir en `SECUREACCESS_DB_PASSWORD`. La plantilla ya trae `secureaccess_dev` como base, `secureaccess_app` como usuario y `127.0.0.1:5432` como dirección; cámbialos si tu instancia usa otros valores. **No subas ni compartas `.env`**. La contraseña de PostgreSQL no es la de una cuenta de IdentiCore.
 
 ### 3. Verificar la conexión y aplicar migraciones
 
@@ -53,7 +53,7 @@ Con los valores de ejemplo, la consulta debe mostrar `secureaccess_dev secureacc
 
 ### 4. Crear el primer Administrador e iniciar Django
 
-Si ya tienes un **Administrador de SecureAccess**, omite la creación y la asignación del rol. En una instalación nueva, abre la consola de Django:
+Si ya tienes un **Administrador de IdentiCore**, omite la creación y la asignación del rol. En una instalación nueva, abre la consola de Django:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py shell
@@ -83,7 +83,7 @@ De vuelta en PowerShell, asigna el rol al usuario nuevo y arranca el servidor:
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/) e inicia sesión con `gestor_demo` y la contraseña que elegiste. El Administrador de SecureAccess **no** es superusuario de Django. Para apagar el servidor, pulsa `Ctrl+C`. `runserver` es solo para desarrollo local.
+Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/) e inicia sesión con `gestor_demo` y la contraseña que elegiste. El Administrador de IdentiCore **no** es superusuario de Django. Para apagar el servidor, pulsa `Ctrl+C`. `runserver` es solo para desarrollo local.
 
 ## Pantallas y permisos
 
@@ -108,7 +108,7 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 3. Cierra sesión y entra como **Usuario común**. Comprueba que puedes abrir **Mi cuenta**, pero que el servidor te deniega el acceso a las vistas de administración, incluso si escribes su dirección.
 4. Usa **Cerrar sesión** y vuelve a `/panel/`. Debe pedirte iniciar sesión otra vez.
 
-La [guía de puesta en marcha y demostración](docs/architecture/phase-9.md) recoge lo validado desde una base nueva: **33 migraciones**, **siete pantallas** y **87 pruebas** con PostgreSQL. Es evidencia de ejecución local, no una certificación de seguridad ni una guía de producción.
+La [guía de puesta en marcha y demostración](docs/architecture/phase-9.md) recoge la validación histórica desde una base nueva: **33 migraciones**, **siete pantallas** y **87 pruebas** con PostgreSQL. Es evidencia de ejecución local, no una certificación de seguridad ni una guía de producción.
 
 ## Pruebas, arquitectura y guías
 

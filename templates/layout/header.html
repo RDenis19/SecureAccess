@@ -4,10 +4,10 @@
       {% include 'layout/icon.html' with name='menu' only %}<span class="sa-sr">Contraer navegación</span>
     </button>
     <nav class="sa-breadcrumb" aria-label="Ruta de navegación">
-      <a href="{% url 'core:home' %}">SecureAccess</a>
+      <a href="{% url 'core:home' %}">IdentiCore</a>
       <span aria-hidden="true">/</span>
       {% with section=request.resolver_match.namespace view=request.resolver_match.view_name %}
-        <span aria-current="page">{% if section == 'users' %}Usuarios{% elif section == 'roles' %}Roles y permisos{% elif section == 'audit' %}Auditoría{% elif view == 'accounts:password_change' %}Cambiar contraseña{% elif view == 'dashboard:control' %}Inicio{% elif section == 'dashboard' %}Mi cuenta{% elif view == 'core:home' %}Inicio{% else %}SecureAccess{% endif %}</span>
+        <span aria-current="page">{% if section == 'users' %}Usuarios{% elif section == 'roles' %}Roles y permisos{% elif section == 'audit' %}Auditoría{% elif view == 'accounts:password_change' %}Cambiar contraseña{% elif view == 'dashboard:control' %}Inicio{% elif section == 'dashboard' %}Mi cuenta{% elif view == 'core:home' %}Inicio{% else %}IdentiCore{% endif %}</span>
       {% endwith %}
     </nav>
   </div>

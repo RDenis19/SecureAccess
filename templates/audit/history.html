@@ -1,21 +1,24 @@
 {% extends "users/layout.html" %}
 {% load static %}
-{% block title %}Auditoría | SecureAccess{% endblock %}
+{% block title %}Auditoría | IdentiCore{% endblock %}
 {% block styles %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'audit/history.css' %}">
+  <link rel="stylesheet" href="{% static 'audit/history.css' %}?v=2">
 {% endblock %}
 {% block content %}
 <section class="audit-directory" aria-labelledby="audit-title">
-  <header class="user-heading">
-    <div>
-      <h1 id="audit-title">Auditoría</h1>
-      <p class="muted">Consulta los accesos y cambios administrativos, del más reciente al más antiguo.</p>
-    </div>
-    <span class="audit-readonly">{% include "layout/icon.html" with name="shield" only %} Solo lectura</span>
-  </header>
+  {% include "layout/page_heading.html" with heading_id="audit-title" title="Auditoría" description="Consulta los accesos y cambios administrativos, del más reciente al más antiguo." icon="audit" action_template="audit/read_only_label.html" %}
 
   <section class="user-surface audit-surface" aria-labelledby="audit-results-title">
+    <div class="audit-results-heading">
+      <div>
+        <h2 id="audit-results-title"><span class="sa-icon-tile">{% include "layout/icon.html" with name="layers" only %}</span> Registro de eventos</h2>
+      </div>
+      <p class="audit-event-total">
+        {{ page_obj.paginator.count }} evento{{ page_obj.paginator.count|pluralize }}
+        {% if selected %}con este filtro{% else %}registrado{{ page_obj.paginator.count|pluralize }}{% endif %}
+      </p>
+    </div>
     <form class="user-filters audit-filters" method="get" aria-label="Filtrar eventos">
       <div>
         <label for="audit-kind">Tipo de evento</label>
@@ -26,21 +29,9 @@
           {% endfor %}
         </select>
       </div>
-      <button class="button button-outline" type="submit">Filtrar</button>
-      {% if selected %}<a class="button user-clear" href="{% url 'audit:history' %}">Limpiar</a>{% endif %}
+      <button class="button button-outline" type="submit">{% include "layout/icon.html" with name="filter" only %} Filtrar</button>
+      {% if selected %}<a class="button button-outline" href="{% url 'audit:history' %}">{% include "layout/icon.html" with name="reset" only %} Limpiar</a>{% endif %}
     </form>
-    <div class="audit-results-heading">
-      <div>
-        <h2 id="audit-results-title">Registro de eventos</h2>
-        {% if page_obj.object_list %}
-          <p class="muted">Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ page_obj.paginator.count }}.</p>
-        {% endif %}
-      </div>
-      <p class="audit-event-total">
-        {{ page_obj.paginator.count }} evento{{ page_obj.paginator.count|pluralize }}
-        {% if selected %}con este filtro{% else %}registrado{{ page_obj.paginator.count|pluralize }}{% endif %}
-      </p>
-    </div>
     {% if page_obj.object_list %}
       <div class="table-responsive user-table-wrap audit-table-wrap" tabindex="0" role="region" aria-labelledby="audit-results-title">
         <table class="table table-hover align-middle user-table audit-history" role="table">
@@ -82,17 +73,7 @@
           </tbody>
         </table>
       </div>
-      {% if page_obj.has_other_pages %}
-        <nav class="user-pagination" aria-label="Páginas de auditoría">
-          {% if page_obj.has_previous %}
-            <a class="button button-outline" href="{% querystring filters page=page_obj.previous_page_number %}">Anterior</a>
-          {% endif %}
-          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-          {% if page_obj.has_next %}
-            <a class="button button-outline" href="{% querystring filters page=page_obj.next_page_number %}">Siguiente</a>
-          {% endif %}
-        </nav>
-      {% endif %}
+      {% include "layout/pagination.html" with pagination_label="Páginas de auditoría" %}
     {% else %}
       <div class="audit-empty">
         {% if selected %}
