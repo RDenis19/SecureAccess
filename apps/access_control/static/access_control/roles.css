@@ -48,6 +48,12 @@
 .sa-role-badge--admin { background: #e8efff; color: #203d8a; }
 .sa-role-badge--common { background: var(--sa-success-soft); color: var(--sa-primary-hover); }
 .sa-role-editor { max-width: 44rem; }
+.sa-role-editor .user-back { display: inline-flex; align-items: center; gap: .4rem; }
+.sa-role-editor .user-back .sa-icon, .sa-role-editor button .sa-icon { width: 1rem; height: 1rem; }
+.sa-role-editor .user-editor-heading { margin-bottom: 1rem; }
+.sa-role-picker .form-field { margin-bottom: 0; }
+.sa-role-picker { margin-bottom: 1rem; }
+.sa-role-editor .user-editor-card { padding: clamp(.85rem, 2vw, 1.2rem); }
 .sa-role-account {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -62,7 +68,7 @@
 .sa-role-editor select {
   display: block;
   width: min(100%, 28rem);
-  min-height: 2.75rem;
+  min-height: var(--sa-control-height);
   padding: .45rem .65rem;
   border: 1px solid var(--sa-control-border);
   border-radius: var(--sa-radius-control);

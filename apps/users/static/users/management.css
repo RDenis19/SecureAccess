@@ -158,6 +158,8 @@
   position: absolute; inset-block: 0; inset-inline-end: 0;
   inline-size: var(--sa-control-height); padding: 0; border-color: transparent; background: transparent;
 }
+/* Edge also supplies a native reveal button. Keep it only if the custom control is unavailable. */
+.user-password-control:has(.user-password-toggle:not([hidden])) input::-ms-reveal { display: none; }
 .user-password-toggle:focus-visible { outline-offset: -3px; }
 .user-password-toggle[hidden], .user-password-eye-closed,
 .user-password-toggle[data-password-visible="true"] .user-password-eye-open { display: none; }

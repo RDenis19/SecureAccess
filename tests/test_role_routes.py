@@ -51,7 +51,8 @@ def test_role_change_presents_impact_and_keeps_csrf_and_validation(rf):
     )
 
     assert 'id="role-impact-title"' in page and "tendrá que iniciar sesión de nuevo" in page
-    assert "<legend>Nuevo rol</legend>" in page
+    assert page.count("Nuevo rol") == 1
+    assert 'for="id_role"' in page
     assert 'name="csrfmiddlewaretoken"' in page and 'name="role"' in page
     assert 'aria-invalid="true"' in page
     assert "Guardar rol</button>" in page

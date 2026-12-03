@@ -29,6 +29,7 @@ def test_authenticated_shell_keeps_account_navigation_and_safe_logout(rf):
     assert 'id="sa-navigation"' in page
     assert 'aria-controls="sa-navigation"' in page
     assert 'class="sa-profile"' in page
+    assert 'title="Inicio"' not in page
     assert f'href="{reverse("dashboard:home")}" aria-current="page"' in page
     assert f'href="{reverse("accounts:password_change")}"' in page
     assert f'method="post" action="{reverse("accounts:logout")}"' in page

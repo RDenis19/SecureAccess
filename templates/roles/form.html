@@ -2,11 +2,10 @@
 {% block title %}Cambiar rol | IdentiCore{% endblock %}
 {% block content %}
 <section class="user-form user-account-editor sa-role-editor" aria-labelledby="role-title">
-  <header class="user-editor-heading">
-    <a class="user-back" href="{% url 'roles:list' %}">Volver a roles y permisos</a>
-    <h1 id="role-title">Cambiar rol</h1>
-    <p class="muted">Revisa la cuenta y elige el rol que quieres asignar.</p>
-  </header>
+  <div class="user-editor-heading">
+    <a class="user-back" href="{% url 'roles:list' %}">{% include "layout/icon.html" with name="arrow-left" only %} Volver a roles y permisos</a>
+    {% include "layout/page_heading.html" with heading_id="role-title" title="Cambiar rol" description="Revisa la cuenta y elige el rol que quieres asignar." icon="shield" %}
+  </div>
   <form class="user-editor-card" method="post">
     {% csrf_token %}
     {% for field in form.hidden_fields %}{{ field }}{% endfor %}
@@ -14,10 +13,9 @@
       <div><dt>Cuenta</dt><dd>{{ account.get_username }}</dd></div>
       <div><dt>Rol actual</dt><dd><span class="sa-role-badge{% if account.administrator %} sa-role-badge--admin{% else %} sa-role-badge--common{% endif %}">{{ current_role }}</span></dd></div>
     </dl>
-    <fieldset class="user-editor-section">
-      <legend>Nuevo rol</legend>
+    <div class="sa-role-picker">
       {% include "accounts/form_fields.html" %}
-    </fieldset>
+    </div>
     <section class="sa-role-impact" aria-labelledby="role-impact-title">
       {% include "layout/icon.html" with name="shield" only %}
       <div>
@@ -27,7 +25,7 @@
     </section>
     <div class="actions user-editor-actions">
       <a class="button button-outline" href="{% url 'roles:list' %}">Cancelar</a>
-      <button class="button button-primary" type="submit">Guardar rol</button>
+      <button class="button button-primary" type="submit">{% include "layout/icon.html" with name="check" only %} Guardar rol</button>
     </div>
   </form>
 </section>
