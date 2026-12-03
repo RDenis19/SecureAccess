@@ -4,6 +4,7 @@
 {% block styles %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'dashboard/panel.css' %}">
+  <link rel="stylesheet" href="{% static 'accounts/profile.css' %}">
 {% endblock %}
 {% block content %}
 <div class="sa-panel-page">
@@ -47,35 +48,6 @@
     </section>
   {% endif %}
 
-  <div class="sa-panel-columns">
-    <section class="sa-panel-card" aria-labelledby="account-summary">
-      <div class="sa-panel-card-heading">
-        <h2 id="account-summary">Datos de mi cuenta</h2>
-        <p>Información asociada a tu perfil.</p>
-      </div>
-      <dl class="sa-panel-data">
-        <div><dt>Nombre</dt><dd>{{ user.get_full_name|default:"No registrado" }}</dd></div>
-        <div><dt>Usuario</dt><dd>{{ user.get_username|default:user.username }}</dd></div>
-        <div><dt>Correo electrónico</dt><dd>{{ user.email|default:"No registrado" }}</dd></div>
-        <div><dt>Estado</dt><dd>{% if user.is_active %}<span class="sa-panel-status">Activa</span>{% else %}Inactiva{% endif %}</dd></div>
-      </dl>
-    </section>
-
-    <section class="sa-panel-card" aria-labelledby="account-security">
-      <div class="sa-panel-card-heading">
-        <h2 id="account-security">Seguridad de la cuenta</h2>
-        <p>Revisa tu acceso y actualiza tu contraseña.</p>
-      </div>
-      <dl class="sa-panel-data">
-        <div>
-          <dt>Último inicio de sesión</dt>
-          <dd>{% if user.last_login %}<time datetime="{{ user.last_login|date:'c' }}">{{ user.last_login|date:"d/m/Y, H:i" }}</time>{% else %}Sin registro{% endif %}</dd>
-        </div>
-      </dl>
-      <div class="sa-panel-footer">
-        <a class="button button-outline" href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
-      </div>
-    </section>
-  </div>
+  {% include "dashboard/account_profile.html" %}
 </div>
 {% endblock %}

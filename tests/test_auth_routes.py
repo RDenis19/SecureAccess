@@ -65,3 +65,28 @@ def test_lockout_uses_the_server_address_and_returns_a_private_notice(rf):
     assert response.status_code == 429
     assert "no-store" in response.headers["Cache-Control"]
     assert "Demasiados intentos" in response.content.decode()
+
+
+def test_password_change_explains_session_effect_and_keeps_existing_fields(rf):
+    from django.contrib.auth.forms import PasswordChangeForm
+    from django.template.loader import render_to_string
+    from django.urls import resolve
+
+    from apps.accounts.models import User
+    from tests.test_shell_layout import PanelAccount
+
+    path = reverse("accounts:password_change")
+    request = rf.get(path)
+    request.resolver_match = resolve(path)
+    request.user = PanelAccount()
+    form = PasswordChangeForm(user=User(username="cuenta_demo"), data={})
+    page = render_to_string("accounts/password_change.html", {"form": form}, request=request)
+
+    assert 'id="password-session-title"' in page
+    assert "Tu sesión actual seguirá abierta" in page
+    assert "<legend>Credenciales</legend>" in page
+    for field in ("old_password", "new_password1", "new_password2"):
+        assert f'type="password" name="{field}"' in page
+        assert f'id="id_{field}_error"' in page
+    assert f'method="post" action="{path}"' in page
+    assert 'name="csrfmiddlewaretoken"' in page

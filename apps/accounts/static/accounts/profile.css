@@ -1,0 +1,52 @@
+.sa-account-section { align-items: start; }
+#account-summary { scroll-margin-top: 5.25rem; }
+.sa-account-identity {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  flex-wrap: wrap;
+  margin: 0 1.375rem 1rem;
+  padding: .85rem;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-background);
+}
+.sa-account-identity div { min-width: 0; }
+.sa-account-identity strong, .sa-account-identity div span { display: block; overflow-wrap: anywhere; }
+.sa-account-identity div span { color: var(--sa-muted-text); font-size: .875rem; }
+.sa-account-initials, .sa-account-security-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: var(--sa-success-soft);
+  color: var(--sa-primary-hover);
+  font-weight: 750;
+}
+.sa-account-initials { width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+.sa-account-security-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: .6rem;
+  border-radius: var(--sa-radius-control);
+}
+.sa-account-data { padding-bottom: .6rem; }
+.sa-password-page { max-width: 60rem; margin-inline: auto; }
+.sa-password-heading { margin-bottom: 1.25rem; }
+.sa-password-heading a { display: inline-block; margin-bottom: .65rem; color: var(--sa-primary-hover); text-underline-offset: .2em; }
+.sa-password-heading p { margin: 0; }
+.sa-password-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.sa-password-card {
+  min-width: 0;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-panel);
+  background: var(--sa-surface);
+}
+.sa-password-fields { min-width: 0; margin: 0; border: 0; padding: 0; }
+.sa-password-fields legend, .sa-password-effect h2 { margin: 0 0 .75rem; padding: 0; font-size: 1.1rem; font-weight: 700; }
+.sa-password-effect p { margin: 0; color: var(--sa-muted-text); }
+.sa-password-actions { justify-content: end; padding-top: .85rem; border-top: 1px solid var(--sa-border); }
+@media (max-width: 55rem) {
+  .sa-password-layout { grid-template-columns: minmax(0, 1fr); }
+  .sa-password-effect { grid-row: 1; }
+  .sa-password-card { padding: 1rem; }
+}

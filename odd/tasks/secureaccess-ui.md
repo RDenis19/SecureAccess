@@ -18,7 +18,7 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - T2 — S2, S7 · inline · completado en la entrega de navegación: barra lateral, cabecera y perfil.
 - T3 — S3, S7 · inline · paneles, indicadores y actividad real implementados; riesgo 2 (visibilidad de datos administrativos), verificación independiente realizada.
 - T4 — S4, S7 · inline · entrega visual verificada: directorio, formularios y roles. Conteos globales por rol no incluidos; el listado cuenta solo las cuentas asignables.
-- T5 — S5, S7 · inline · parcial: auditoría verificada; cuenta, acceso y errores pendientes.
+- T5 — S5, S7 · inline · parcial: auditoría, perfil y cambio de contraseña verificados; inicio de sesión y errores pendientes.
 - T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
 
 ## Log
@@ -34,3 +34,4 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L9: formularios agrupados con columnas adaptables, estado de solo lectura en edición, errores de Django junto al campo y mostrar/ocultar solo en alta. No cambia el backend, CSRF ni la política de contraseñas. Dos comprobaciones de plantilla; 102 pruebas en PostgreSQL aislado y cuatro renderizados Chromium (alta/edición en escritorio/móvil).
 - L10: catálogo de roles dividido de la asignación, distintivos, conteo del listado realmente asignable y formulario con aviso de cierre de sesiones. Se conservan rutas, valores del selector, método POST, CSRF y reglas RBAC. 104 pruebas en PostgreSQL aislado; cuatro comprobaciones Chrome (listado y formulario en escritorio y móvil).
 - L11: Auditoría de solo lectura con contador de resultados, rango de página, resultados explícitos con icono y texto, y filas adaptadas a móvil. Conserva filtro, paginación, metadatos previamente visibles y autorización. 106 pruebas en PostgreSQL aislado; Chrome en escritorio, tableta y móvil con una IPv6 larga.
+- L12: perfil reutilizable con iniciales y datos de solo lectura, sección de seguridad separada y aviso de cierre de otras sesiones al cambiar contraseña. Se mantienen campos, POST, CSRF, reglas, ruta y backend de autenticación. 108 pruebas en PostgreSQL aislado, cuatro variantes en Chrome e inspección de Django/Ruff.

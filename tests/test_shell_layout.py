@@ -44,6 +44,7 @@ def test_public_shell_keeps_sign_in_without_account_controls(rf):
     assert 'id="sa-navigation"' not in page
     assert 'class="sa-profile"' not in page
 
+
 class AdminPanelAccount(PanelAccount):
     username = "gestor_demo"
 
@@ -85,3 +86,17 @@ def test_admin_dashboard_shows_only_real_management_destinations(rf, monkeypatch
     for view in ("users:create", "users:list", "roles:list", "audit:history"):
         assert f'href="{reverse(view)}"' in page
     assert 'id="account-summary"' in page
+
+
+def test_my_account_has_identity_and_separates_profile_from_security(rf):
+    account = PanelAccount()
+    account.first_name = "Ana"
+    account.last_name = "Ruiz"
+    account.email = "ana@example.invalid"
+    account.get_full_name = lambda: "Ana Ruiz"
+    page = render_panel(rf, account)
+
+    assert 'class="sa-account-initials" aria-hidden="true">AR</span>' in page
+    assert 'id="account-summary"' in page and 'id="account-security"' in page
+    assert "Ana Ruiz" in page and "ana@example.invalid" in page
+    assert "Los datos del perfil son de solo lectura." in page
