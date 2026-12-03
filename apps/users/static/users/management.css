@@ -120,3 +120,36 @@
     padding: 0 1.25rem .6rem;
   }
 }
+
+.user-account-editor { width: min(100%, 62rem); margin-inline: auto; }
+.user-editor-heading { margin-bottom: 1.25rem; }
+.user-editor-heading .user-back { margin-bottom: .75rem; }
+.user-editor-heading p { margin-bottom: 0; overflow-wrap: anywhere; }
+.user-editor-card {
+  padding: 1.25rem 1.5rem;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-panel);
+}
+.user-editor-section { margin: 0 0 1.25rem; padding: 0 0 1.2rem; border-bottom: 1px solid var(--sa-border); }
+.user-editor-section legend {
+  float: none;
+  width: auto;
+  margin: 0 0 .85rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.user-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.15rem; }
+.user-editor-grid .form-field { min-width: 0; margin: 0; }
+.user-editor-wide { grid-column: 1 / -1; }
+.user-editor-state { margin: 0; }
+.user-editor-state dd { margin: .4rem 0 0; }
+.user-password-control { display: flex; gap: .45rem; align-items: start; }
+.user-password-control input { min-width: 0; flex: 1; }
+.user-password-toggle { min-height: 2.9rem; flex: none; }
+.user-password-toggle[hidden] { display: none; }
+.user-editor-actions { justify-content: end; }
+@media (max-width: 48rem) {
+  .user-editor-card { padding: 1rem; }
+  .user-editor-grid { grid-template-columns: minmax(0, 1fr); }
+}

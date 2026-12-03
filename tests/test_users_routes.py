@@ -100,3 +100,46 @@ def test_directory_distinguishes_empty_list_from_no_filter_matches(rf):
     assert "Todavía no hay cuentas gestionables" in empty
     assert "No encontramos cuentas con estos filtros" in filtered
     assert "Ver todas las cuentas" in filtered
+
+
+def render_account_form(rf, form, account=None):
+    from django.template.loader import render_to_string
+    from django.urls import resolve
+
+    from tests.test_shell_layout import PanelAccount
+
+    path = reverse("users:edit", args=[account.pk]) if account else reverse("users:create")
+    request = rf.get(path)
+    request.resolver_match = resolve(path)
+    request.user = PanelAccount()
+    return render_to_string("users/form.html", {"form": form, "account": account}, request=request)
+
+
+def test_create_account_form_groups_fields_and_masks_both_passwords(rf):
+    from apps.users.forms import CreateUserForm
+
+    page = render_account_form(rf, CreateUserForm())
+
+    for section in ("Información personal", "Información de cuenta", "Credenciales"):
+        assert f"<legend>{section}</legend>" in page
+    for field in ("password1", "password2"):
+        assert f'aria-controls="id_{field}"' in page
+        assert f'type="password" name="{field}"' in page
+    assert 'id="id_password1_helptext"' in page
+    assert 'name="csrfmiddlewaretoken"' in page
+    assert "Crear cuenta</button>" in page
+
+
+def test_edit_account_form_never_exposes_password_fields_and_keeps_inline_errors(rf):
+    from apps.users.forms import EditUserForm
+
+    account = User(pk=1, username="ana_demo", first_name="Ana", is_active=False)
+    form = EditUserForm(data={"username": ""}, instance=account)
+    page = render_account_form(rf, form, account)
+
+    assert "<legend>Información personal</legend>" in page
+    assert "<legend>Credenciales</legend>" not in page
+    assert 'name="password1"' not in page and 'name="password2"' not in page
+    assert 'aria-invalid="true"' in page and 'id="id_username_error"' in page
+    assert "Estado actual" in page and "Inactiva" in page
+    assert "Guardar cambios</button>" in page
