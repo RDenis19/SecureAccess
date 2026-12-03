@@ -15,7 +15,7 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 ## Tasks
 
 - T1 — S1, S7 · inline · completado en esta entrega local: tokens CSS y adopción en los estilos comunes.
-- T2 — S2, S7 · pendiente: navegación y cabecera.
+- T2 — S2, S7 · inline · completado en la entrega de navegación: barra lateral, cabecera y perfil.
 - T3 — S3, S7 · pendiente: paneles según permisos y datos reales disponibles.
 - T4 — S4, S7 · pendiente: usuarios y roles.
 - T5 — S5, S7 · pendiente: auditoría, cuenta, acceso y errores.
@@ -26,3 +26,4 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L1: «perfecto ahora si vamos arreglar para que visual se vea mucho mas bonito si porfavor» y lista de alcance en S1–S6.
 - L2: base inspeccionada: Django Templates con base compartida, perfiles en /panel/ y estilos locales. No se modifica .vscode ni se publica a GitHub. Espejo Engram pendiente: dos proyectos candidatos.
 - L3: contraste de seis pares validado (se corrigió el texto de error tras la primera medición), Django check sin incidencias, pytest 22 aprobadas y 65 omitidas por requerir integración. Verificación visual en navegador pendiente.
+- L4: shell autenticado, navegación por permisos existentes y cierre por POST/CSRF conservado. Prueba de plantilla: RED antes del cambio, 2/2 luego. Chrome con cuenta ficticia: escritorio y ancho móvil, controles, Escape, almacenamiento visual y ausencia de desbordamiento. Django check sin problemas, Ruff correcto, pytest 24 pasan y 65 omitidas. La revisión visual de todas las pantallas sigue pendiente.

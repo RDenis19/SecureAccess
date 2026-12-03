@@ -1,0 +1,31 @@
+<aside class="sa-sidebar" id="sa-navigation">
+  <div class="sa-sidebar-brand">{% include 'layout/brand.html' %}</div>
+  <nav aria-label="Navegación principal" class="sa-nav">
+    <p>General</p>
+    <a href="{% url 'core:home' %}" title="Inicio"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>
+      {% include 'layout/icon.html' with name='home' only %}<span>Inicio</span>
+    </a>
+    {% if perms.accounts.view_user or show_roles %}<p>Administración</p>{% endif %}
+    {% if perms.accounts.view_user %}
+      <a href="{% url 'users:list' %}" title="Usuarios"{% if request.resolver_match.namespace == 'users' %} aria-current="page"{% endif %}>
+        {% include 'layout/icon.html' with name='users' only %}<span>Usuarios</span>
+      </a>
+    {% endif %}
+    {% if show_roles %}
+      <a href="{% url 'roles:list' %}" title="Roles y permisos"{% if request.resolver_match.namespace == 'roles' %} aria-current="page"{% endif %}>
+        {% include 'layout/icon.html' with name='shield' only %}<span>Roles y permisos</span>
+      </a>
+    {% endif %}
+    {% if perms.audit.view_auditevent and not user.is_staff and not user.is_superuser %}
+      <p>Seguridad</p>
+      <a href="{% url 'audit:history' %}" title="Auditoría"{% if request.resolver_match.namespace == 'audit' %} aria-current="page"{% endif %}>
+        {% include 'layout/icon.html' with name='audit' only %}<span>Auditoría</span>
+      </a>
+    {% endif %}
+    <p>Preferencias</p>
+    <a href="{% url 'dashboard:home' %}"{% if request.resolver_match.namespace == 'dashboard' or request.resolver_match.view_name == 'accounts:password_change' %} aria-current="page"{% endif %} title="Mi cuenta">
+      {% include 'layout/icon.html' with name='account' only %}<span>Mi cuenta</span>
+    </a>
+    {% include 'layout/logout.html' %}
+  </nav>
+</aside>

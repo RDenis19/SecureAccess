@@ -1,0 +1,26 @@
+<header class="sa-header">
+  <div class="sa-location">
+    <button class="sa-toggle" type="button" aria-controls="sa-navigation" aria-expanded="true" hidden>
+      {% include 'layout/icon.html' with name='menu' only %}<span class="sa-sr">Contraer navegación</span>
+    </button>
+    <nav class="sa-breadcrumb" aria-label="Ruta de navegación">
+      <a href="{% url 'core:home' %}">SecureAccess</a>
+      <span aria-hidden="true">/</span>
+      {% with section=request.resolver_match.namespace view=request.resolver_match.view_name %}
+        <span aria-current="page">{% if section == 'users' %}Usuarios{% elif section == 'roles' %}Roles y permisos{% elif section == 'audit' %}Auditoría{% elif view == 'accounts:password_change' %}Cambiar contraseña{% elif section == 'dashboard' %}Mi cuenta{% elif view == 'core:home' %}Inicio{% else %}SecureAccess{% endif %}</span>
+      {% endwith %}
+    </nav>
+  </div>
+  <details class="sa-profile">
+    <summary>
+      <span class="sa-avatar" aria-hidden="true">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
+      <span class="sa-profile-copy"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if show_roles %}Administración{% else %}Mi cuenta{% endif %}</small></span>
+      {% include 'layout/icon.html' with name='chevron' only %}
+    </summary>
+    <div class="sa-profile-panel">
+      <a href="{% url 'dashboard:home' %}">Mi cuenta</a>
+      <a href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
+      {% include 'layout/logout.html' %}
+    </div>
+  </details>
+</header>

@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'accounts:logout' %}">
+  {% csrf_token %}
+  <button type="submit" title="Cerrar sesión">
+    {% include 'layout/icon.html' with name='logout' only %}<span>Cerrar sesión</span>
+  </button>
+</form>
