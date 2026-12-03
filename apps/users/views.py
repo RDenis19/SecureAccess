@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
@@ -7,6 +8,8 @@ from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
+
+from apps.accounts.models import User
 
 from .forms import PROFILE_FIELDS, AccountStatusForm, CreateUserForm, EditUserForm
 from .services import manageable_accounts, set_account_active
@@ -20,11 +23,23 @@ def management_access(*permissions):
     return protect
 
 
-def managed_account(request, pk, *, lock=False):
-    accounts = manageable_accounts(request.user)
-    if lock:
-        accounts = accounts.select_for_update()
-    return get_object_or_404(accounts, pk=pk)
+def managed_account(request, pk):
+    return get_object_or_404(manageable_accounts(request.user), pk=pk)
+
+
+def lock_management_access(request, permission, *, target=None):
+    # Match the row order used by RBAC; recheck grants after any concurrent role change.
+    actor = request.user
+    ids = (actor.pk,) if target is None else (actor.pk, target)
+    locked = {user.pk: user for user in User.objects.select_for_update().filter(pk__in=ids).order_by("pk")}
+    current = locked.get(actor.pk)
+    if (
+        not current
+        or not current.is_active
+        or current.session_version != actor.session_version
+        or not current.has_perms(("accounts.view_user", permission))
+    ):
+        raise PermissionDenied
 
 
 @management_access()
@@ -63,7 +78,9 @@ def account_detail(request, pk):
 def account_create(request):
     form = CreateUserForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        account = form.save()
+        with transaction.atomic():
+            lock_management_access(request, "accounts.add_user")
+            account = form.save()
         messages.success(request, "La cuenta se creó.")
         return redirect("users:detail", pk=account.pk)
     return render(request, "users/form.html", {"form": form, "account": None})
@@ -74,7 +91,8 @@ def account_create(request):
 def account_edit(request, pk):
     if request.method == "POST":
         with transaction.atomic():
-            account = managed_account(request, pk, lock=True)
+            lock_management_access(request, "accounts.change_user", target=pk)
+            account = managed_account(request, pk)
             form = EditUserForm(request.POST, instance=account)
             if form.is_valid():
                 form.save(commit=False).save(update_fields=PROFILE_FIELDS)
@@ -98,7 +116,8 @@ def account_status(request, pk):
             {"title": "Estado no válido", "description": "Vuelve a la lista y elige Activar o Desactivar."},
             status=400,
         )
-    account = managed_account(request, pk, lock=True)
+    lock_management_access(request, "accounts.change_user", target=pk)
+    account = managed_account(request, pk)
     active = form.cleaned_data["action"] == "activate"
     set_account_active(account, active)
     messages.success(request, "La cuenta está activa." if active else "La cuenta está desactivada.")

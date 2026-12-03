@@ -4,5 +4,6 @@ urlpatterns = [
     path("cuentas/", include("apps.accounts.urls")),
     path("panel/", include("apps.dashboard.urls")),
     path("usuarios/", include("apps.users.urls")),
+    path("roles/", include("apps.access_control.urls")),
     path("", include("apps.core.urls")),
 ]

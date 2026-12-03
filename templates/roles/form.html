@@ -1,0 +1,21 @@
+{% extends "users/layout.html" %}
+{% block title %}Cambiar rol | SecureAccess{% endblock %}
+{% block content %}
+<section class="content-panel narrow user-form" aria-labelledby="role-title">
+  <a class="user-back" href="{% url 'roles:list' %}">Volver a roles y permisos</a>
+  <h1 id="role-title">Cambiar rol</h1>
+  <dl class="account-details">
+    <div><dt>Cuenta</dt><dd>{{ account.get_username }}</dd></div>
+    <div><dt>Rol actual</dt><dd>{{ current_role }}</dd></div>
+  </dl>
+  <p class="muted">Si guardas un cambio, esta cuenta tendrá que iniciar sesión de nuevo.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "accounts/form_fields.html" %}
+    <div class="actions">
+      <button class="button button-primary" type="submit">Guardar rol</button>
+      <a class="button button-outline" href="{% url 'roles:list' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

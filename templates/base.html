@@ -24,6 +24,9 @@
             {% if perms.accounts.view_user %}
               <a class="nav-link" href="{% url 'users:list' %}"{% if request.resolver_match.view_name == 'users:list' %} aria-current="page"{% endif %}>Usuarios</a>
             {% endif %}
+            {% if perms.accounts.assign_access_role and perms.accounts.view_user and not user.is_staff and not user.is_superuser %}
+              <a class="nav-link" href="{% url 'roles:list' %}"{% if request.resolver_match.namespace == 'roles' %} aria-current="page"{% endif %}>Roles y permisos</a>
+            {% endif %}
             <a class="nav-link" href="{% url 'dashboard:home' %}">Mi cuenta</a>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}

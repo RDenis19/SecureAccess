@@ -8,6 +8,9 @@ class User(AbstractUser):
 
     session_version = models.PositiveIntegerField(default=0, editable=False)
 
+    class Meta(AbstractUser.Meta):
+        permissions = [("assign_access_role", "Puede asignar roles de SecureAccess")]
+
     def _get_session_auth_hash(self, secret=None):
         original = super()._get_session_auth_hash(secret=secret)
         if not self.session_version:

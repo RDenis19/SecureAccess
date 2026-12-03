@@ -1,17 +1,12 @@
-from django.db.models import Exists, OuterRef
+from django.contrib.auth.models import Group
 
-from apps.accounts.models import User
+from apps.access_control.services import COMMON, ROLE_NAMES, role_accounts
 
 
 def manageable_accounts(actor):
     """Keep administrative accounts outside the ordinary-account management surface."""
-    memberships = User.groups.through.objects.filter(user_id=OuterRef("pk"))
-    direct_grants = User.user_permissions.through.objects.filter(user_id=OuterRef("pk"))
-    return (
-        User.objects.filter(is_staff=False, is_superuser=False)
-        .exclude(pk=actor.pk)
-        .filter(~Exists(memberships), ~Exists(direct_grants))
-    )
+    common = Group.objects.filter(name=ROLE_NAMES[COMMON], permissions__isnull=True).values("pk")
+    return role_accounts(actor.pk, common)
 
 
 def set_account_active(account, active):

@@ -1,6 +1,6 @@
 # Gestionar usuarios en SecureAccess
 
-La vista **Usuarios** permite buscar, consultar, crear, editar, activar y desactivar cuentas. No ofrece borrado, registro público, cambio de contraseñas ajenas ni asignación de roles.
+La vista **Usuarios** permite buscar, consultar, crear, editar, activar y desactivar cuentas. No ofrece borrado, registro público ni cambio de contraseñas ajenas. Desde la fase 5, la asignación se realiza por separado en [Roles y permisos](phase-5.md).
 
 ## Levantar la fase
 
@@ -47,7 +47,7 @@ No uses `createsuperuser` para este gestor. Si el grupo ya existe, comprueba sus
 | **Detalle** | Consultar datos y estado. Si puedes editar, aquí también puedes activar o desactivar. |
 | **Editar cuenta** | Actualizar nombre de usuario, nombres, apellidos y correo. No altera contraseña, permisos ni estado. |
 
-Los permisos de Django se aplican en el servidor: `view_user` para consultar, `add_user` junto con `view_user` para crear y `change_user` junto con `view_user` para editar o cambiar el estado. La propia cuenta del gestor, el personal técnico y las cuentas con grupos o permisos asignados se excluyen de este módulo. Desactivar no borra la cuenta. Al reactivarla, sus sesiones anteriores no se recuperan: debe iniciar sesión de nuevo.
+Los permisos de Django se aplican en el servidor: `view_user` para consultar, `add_user` junto con `view_user` para crear y `change_user` junto con `view_user` para editar o cambiar el estado. Se excluyen la propia cuenta del gestor, el personal técnico y las cuentas con permisos directos o grupos distintos del grupo **Usuario común** sin permisos. Desactivar no borra la cuenta. Al reactivarla, sus sesiones anteriores no se recuperan: debe iniciar sesión de nuevo.
 
 Para las pruebas con datos ficticios, sigue el procedimiento de PostgreSQL desechable de la [fase 2](phase-2.md).
 

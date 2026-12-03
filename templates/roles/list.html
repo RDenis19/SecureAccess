@@ -1,0 +1,73 @@
+{% extends "users/layout.html" %}
+{% block title %}Roles y permisos | SecureAccess{% endblock %}
+{% block content %}
+<section class="user-directory" aria-labelledby="roles-title">
+  <header class="user-heading">
+    <div>
+      <h1 id="roles-title">Roles y permisos</h1>
+      <p class="muted">Consulta los permisos de cada rol y cambia el acceso de las cuentas activas.</p>
+    </div>
+  </header>
+  <div class="user-surface">
+    <div class="table-responsive user-table-wrap">
+      <table class="table align-middle user-table">
+        <caption class="visually-hidden">Permisos por rol</caption>
+        <thead><tr><th scope="col">Rol</th><th scope="col" class="w-75">Qué permite</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="text-nowrap">Administrador</th><td>Gestionar cuentas y asignar roles.</td></tr>
+          <tr><th scope="row" class="text-nowrap">Usuario común</th><td>Consultar su perfil y cambiar su contraseña.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="user-surface">
+    <form class="user-filters" method="get" role="search" aria-label="Buscar cuentas por usuario">
+      <div>
+        <label for="role-query">Buscar cuenta</label>
+        <input class="form-control" id="role-query" name="q" type="search" value="{{ query }}" maxlength="120"
+               placeholder="Nombre de usuario">
+      </div>
+      <button class="button button-outline" type="submit">Buscar</button>
+      {% if query %}<a class="button user-clear" href="{% url 'roles:list' %}">Limpiar</a>{% endif %}
+    </form>
+    {% if page_obj.object_list %}
+      <div class="table-responsive user-table-wrap">
+        <table class="table table-hover align-middle user-table">
+          <caption class="visually-hidden">Cuentas cuyo rol se puede cambiar</caption>
+          <thead><tr><th scope="col">Usuario</th><th scope="col">Rol actual</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>
+            {% for account in page_obj.object_list %}
+              <tr>
+                <th scope="row">{{ account.get_username }}</th>
+                <td>{% if account.administrator %}Administrador{% else %}Usuario común{% endif %}</td>
+                <td>
+                  <a class="user-icon-button" href="{% url 'roles:change' account.pk %}"
+                     title="Cambiar rol" aria-label="Cambiar rol de {{ account.get_username }}">
+                    {% include "users/icon.html" with icon="edit" only %}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="user-pagination" aria-label="Páginas de asignación de roles">
+          {% if page_obj.has_previous %}
+            <a class="button button-outline" href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="button button-outline" href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="user-empty">
+        <h2>No hay cuentas para mostrar</h2>
+        <p class="muted">{% if query %}Prueba con otro nombre de usuario.{% else %}Aquí aparecerán las cuentas activas cuyo rol puedes cambiar.{% endif %}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
