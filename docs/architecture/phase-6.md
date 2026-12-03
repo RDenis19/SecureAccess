@@ -29,4 +29,6 @@ La migración añade `view_auditevent` al grupo **Administrador** solo si conser
 
 La bitácora nunca guarda contraseñas, tokens, identificadores de sesión, cuerpos de petición ni cabeceras de reenvío. Un cambio administrativo y su evento se guardan en la misma transacción. Si falla el registro, no se confirma el cambio.
 
+Si solo falla el registro de un intento de inicio de sesión, el resultado de la autenticación no cambia. El servidor emite un aviso sin datos del intento; esa entrada no aparecerá en la bitácora.
+
 La pantalla no permite editar, borrar ni exportar eventos, y el servidor impide almacenar la respuesta en caché. No se activa una purga automática. Define el acceso y la retención en la operación de la base según las necesidades del proyecto; una IP no identifica necesariamente a una persona.

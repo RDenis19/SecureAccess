@@ -14,6 +14,7 @@ from django.urls import reverse
 
 from apps.access_control import services as roles
 from apps.accounts import views as accounts
+from apps.audit import signals
 from apps.audit.models import AuditEvent, EventKind
 from apps.audit.views import history
 from apps.users import views as users
@@ -71,6 +72,41 @@ def test_authentication_audit_uses_only_known_account_and_socket_peer(client, dj
     assert all(e["occurred_at"] is not None for e in events)
     for secret in (password, password_new, other, untrusted_name, private_session, header_address):
         assert secret not in repr(events)
+
+
+@pytest.mark.parametrize("valid", (True, False))
+def test_login_keeps_normal_result_if_the_audit_insert_fails(
+    client, django_user_model, monkeypatch, caplog, valid
+):
+    password = token_urlsafe(24)
+    submitted = password if valid else token_urlsafe(24)
+    username = "entrada_resiliente"
+    user = django_user_model.objects.create_user(username=username, password=password)
+    rejected_kind = "auditoria_no_valida"
+
+    def fail_insert(*args, **kwargs):
+        AuditEvent.objects.create(kind=rejected_kind)
+
+    monkeypatch.setattr(signals, "record_event", fail_insert)
+    peer = "192.0.2.87"
+    response = client.post(
+        reverse("accounts:login"), {"username": username, "password": submitted}, REMOTE_ADDR=peer
+    )
+
+    if valid:
+        assert response.status_code == 302 and response.headers["Location"] == reverse("dashboard:home")
+        assert client.session["_auth_user_id"] == str(user.pk)
+    else:
+        assert response.status_code == 200
+        assert response.context["form"].non_field_errors()
+        assert "_auth_user_id" not in client.session
+    assert not AuditEvent.objects.exists()
+    notices = [record for record in caplog.records if record.name == signals.__name__]
+    assert len(notices) == 1 and not notices[0].exc_info
+    kind = EventKind.LOGIN_SUCCEEDED if valid else EventKind.LOGIN_FAILED
+    assert kind in notices[0].getMessage()
+    for value in (username, password, submitted, peer, rejected_kind):
+        assert value not in notices[0].getMessage()
 
 
 def test_audit_reader_requires_native_grant_and_cannot_write(client, people, django_user_model):
