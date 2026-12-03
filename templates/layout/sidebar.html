@@ -2,7 +2,7 @@
   <div class="sa-sidebar-brand">{% include 'layout/brand.html' %}</div>
   <nav aria-label="Navegación principal" class="sa-nav">
     <p>General</p>
-    <a href="{% url 'core:home' %}" title="Inicio"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>
+    <a href="{% if show_roles %}{% url 'dashboard:control' %}{% else %}{% url 'core:home' %}{% endif %}" title="Inicio"{% if request.resolver_match.view_name == 'dashboard:control' or request.resolver_match.view_name == 'core:home' and not show_roles %} aria-current="page"{% endif %}>
       {% include 'layout/icon.html' with name='home' only %}<span>Inicio</span>
     </a>
     {% if perms.accounts.view_user or show_roles %}<p>Administración</p>{% endif %}
@@ -23,7 +23,7 @@
       </a>
     {% endif %}
     <p>Preferencias</p>
-    <a href="{% url 'dashboard:home' %}"{% if request.resolver_match.namespace == 'dashboard' or request.resolver_match.view_name == 'accounts:password_change' %} aria-current="page"{% endif %} title="Mi cuenta">
+    <a href="{% url 'dashboard:home' %}"{% if request.resolver_match.view_name == 'dashboard:home' or request.resolver_match.view_name == 'accounts:password_change' %} aria-current="page"{% endif %} title="Mi cuenta">
       {% include 'layout/icon.html' with name='account' only %}<span>Mi cuenta</span>
     </a>
     {% include 'layout/logout.html' %}

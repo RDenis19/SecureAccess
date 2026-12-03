@@ -5,6 +5,8 @@ from secrets import token_urlsafe
 import pytest
 from django.contrib.auth.models import Group, Permission
 from django.core.management import call_command
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -36,7 +38,7 @@ def test_admin_panel_reads_scoped_counts_and_recent_activity(client, records):
     manager, _, _, older = records
     manager.refresh_from_db()
     client.force_login(manager)
-    response = client.get(reverse("dashboard:home"))
+    response = client.get(reverse("dashboard:control"))
 
     assert response.status_code == 200
     assert "no-store" in response.headers["Cache-Control"]
@@ -55,15 +57,23 @@ def test_admin_panel_reads_scoped_counts_and_recent_activity(client, records):
     assert b"192.0.2.4" not in response.content
     assert b'id="admin-overview"' in response.content
     assert b'id="recent-activity"' in response.content
+    assert b'class="sa-plot-line"' in response.content
+    assert b'stroke-dasharray="50 100"' in response.content
+    assert b'id="account-summary"' not in response.content
+    with CaptureQueriesContext(connection) as captured:
+        profile = client.get(reverse("dashboard:home"))
+    assert not any("audit_auditevent" in query["sql"] for query in captured)
+    assert profile.status_code == 200 and 'id="account-summary"' in profile.content.decode()
+    assert b'id="recent-activity"' not in profile.content
 
 
 @pytest.mark.parametrize("position", [1, 2])
 def test_non_admin_panel_has_no_global_data_in_context_or_html(client, records, position):
     client.force_login(records[position])
-    response = client.get(reverse("dashboard:home"))
+    response = client.get(reverse("dashboard:control"))
 
-    assert response.status_code == 200
-    assert response.context["overview"] is None
+    assert response.status_code == 302
+    assert response.headers["Location"] == reverse("dashboard:home")
     assert b'id="admin-overview"' not in response.content
     assert b'id="recent-activity"' not in response.content
     assert b"gestor_panel" not in response.content
@@ -91,9 +101,9 @@ def test_inconsistent_privileges_do_not_expose_aggregate_or_events(client, recor
 
     actor.refresh_from_db()
     client.force_login(actor)
-    response = client.get(reverse("dashboard:home"))
-    assert response.status_code == 200
-    assert response.context["overview"] is None
+    response = client.get(reverse("dashboard:control"))
+    assert response.status_code == 302
+    assert response.headers["Location"] == reverse("dashboard:home")
     assert b'id="recent-activity"' not in response.content
     assert "no-store" in response.headers["Cache-Control"]
 

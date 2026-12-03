@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Panel | SecureAccess{% endblock %}
+{% block title %}Mi cuenta | SecureAccess{% endblock %}
 {% block styles %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'dashboard/panel.css' %}">
@@ -10,44 +10,10 @@
 <div class="sa-panel-page">
   <header class="sa-panel-intro">
     <div>
-      {% if show_roles %}
-        <h1 id="panel-title">Panel de control</h1>
-        <p>Hola, {{ user.first_name|default:user.username }}. Desde aquí puedes gestionar cuentas y revisar los accesos del sistema.</p>
-      {% else %}
-        <h1 id="panel-title">Mi cuenta</h1>
-        <p>Hola, {{ user.first_name|default:user.username }}. Consulta tu perfil y revisa la información de tu acceso.</p>
-      {% endif %}
+      <h1 id="panel-title">Mi cuenta</h1>
+      <p>Hola, {{ user.first_name|default:user.username }}. Consulta tu perfil y revisa la información de tu acceso.</p>
     </div>
-    {% if show_roles and perms.accounts.view_user and perms.accounts.add_user %}
-      <a class="button button-primary" href="{% url 'users:create' %}">Nueva cuenta</a>
-    {% endif %}
   </header>
-
-  {% if overview %}
-    {% include "dashboard/overview.html" %}
-  {% endif %}
-
-  {% if show_roles %}
-    <section class="sa-panel-card" aria-labelledby="admin-shortcuts">
-      <div class="sa-panel-card-heading">
-        <h2 id="admin-shortcuts">Accesos rápidos</h2>
-        <p>Abre el módulo que necesitas gestionar.</p>
-      </div>
-      <div class="sa-panel-shortcuts">
-        {% if perms.accounts.view_user %}
-          {% url 'users:list' as destination %}
-          {% include 'dashboard/shortcut.html' with url=destination icon='users' title='Gestionar usuarios' description='Consulta, edita o cambia el estado de una cuenta.' only %}
-        {% endif %}
-        {% url 'roles:list' as destination %}
-        {% include 'dashboard/shortcut.html' with url=destination icon='shield' title='Roles y permisos' description='Consulta los roles y administra las asignaciones.' only %}
-        {% if perms.audit.view_auditevent and not user.is_staff and not user.is_superuser %}
-          {% url 'audit:history' as destination %}
-          {% include 'dashboard/shortcut.html' with url=destination icon='audit' title='Consultar auditoría' description='Revisa los accesos y las acciones registradas.' only %}
-        {% endif %}
-      </div>
-    </section>
-  {% endif %}
-
   {% include "dashboard/account_profile.html" %}
 </div>
 {% endblock %}

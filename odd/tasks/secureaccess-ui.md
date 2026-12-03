@@ -12,6 +12,8 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - S6. «Comprobar diseño responsive» y «Ejecutar pruebas funcionales y de seguridad».
 - S7. «Conserva las rutas, nombres de URL, permisos y mecanismos de autenticación.» «No inventes datos estadísticos ni funcionalidades que no estén implementadas.»
 
+- S8. «Sí, pero es que creo que te estabas confundiendo poniendo varios, o sea información que debería ir en el dashboard en mi cuenta. Por favor, corrige eso, ¿sí? Ya que quiero el dashboard que se vea como la captura que te envío aquí. Por favor»
+
 ## Tasks
 
 - T1 — S1, S7 · inline · completado en esta entrega local: tokens CSS y adopción en los estilos comunes.
@@ -20,6 +22,8 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - T4 — S4, S7 · inline · entrega visual verificada: directorio, formularios y roles. Conteos globales por rol no incluidos; el listado cuenta solo las cuentas asignables.
 - T5 — S5, S7 · inline · parcial: auditoría, perfil y cambio de contraseña verificados; inicio de sesión y errores pendientes.
 - T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
+
+- T7 — S3, S7, S8 · inline · implementado: separación de Inicio y Mi cuenta; prueba funcional e independiente aprobadas. Riesgo 2: nueva ruta con datos administrativos, conserva el control existente.
 
 ## Log
 
@@ -35,3 +39,6 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L10: catálogo de roles dividido de la asignación, distintivos, conteo del listado realmente asignable y formulario con aviso de cierre de sesiones. Se conservan rutas, valores del selector, método POST, CSRF y reglas RBAC. 104 pruebas en PostgreSQL aislado; cuatro comprobaciones Chrome (listado y formulario en escritorio y móvil).
 - L11: Auditoría de solo lectura con contador de resultados, rango de página, resultados explícitos con icono y texto, y filas adaptadas a móvil. Conserva filtro, paginación, metadatos previamente visibles y autorización. 106 pruebas en PostgreSQL aislado; Chrome en escritorio, tableta y móvil con una IPv6 larga.
 - L12: perfil reutilizable con iniciales y datos de solo lectura, sección de seguridad separada y aviso de cierre de otras sesiones al cambiar contraseña. Se mantienen campos, POST, CSRF, reglas, ruta y backend de autenticación. 108 pruebas en PostgreSQL aislado, cuatro variantes en Chrome e inspección de Django/Ruff.
+- L13: «Sí, pero es que creo que te estabas confundiendo poniendo varios, o sea información que debería ir en el dashboard en mi cuenta. Por favor, corrige eso, ¿sí? Ya que quiero el dashboard que se vea como la captura que te envío aquí. Por favor».
+- L14: /panel/ conserva Mi cuenta y /panel/inicio/ se protege con la misma revalidación de la vista administrativa. La maqueta dirige la composición, no aporta datos. El gráfico ofrece las cifras por día en una tabla expandible.
+- L15: verificación independiente de 25 casos sin bloqueadores, 110 pruebas en PostgreSQL aislado, Chrome en 1366/928/390. La ruta personal no consulta la bitácora y la nueva ruta no incluye el perfil. No cambia el destino de inicio de sesión ni se publica.

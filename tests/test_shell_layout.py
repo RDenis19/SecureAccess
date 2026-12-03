@@ -78,14 +78,18 @@ def test_admin_dashboard_shows_only_real_management_destinations(rf, monkeypatch
     monkeypatch.setattr(role_navigation, "configured_groups", dict)
     monkeypatch.setattr(role_navigation, "require_role_manager", lambda actor, groups: None)
 
-    page = render_panel(rf, user)
+    request = rf.get(reverse("dashboard:control"))
+    request.resolver_match = resolve(request.path)
+    request.user = user
+    page = render_to_string("dashboard/control.html", {"overview": {"days": []}}, request=request)
 
     assert 'id="panel-title">Panel de control</h1>' in page
+    assert 'aria-current="page"' in page and 'title="Inicio" aria-current="page"' in page
     assert 'id="admin-shortcuts"' in page
     assert "Hola, gestor_demo." in page
-    for view in ("users:create", "users:list", "roles:list", "audit:history"):
+    for view in ("users:create", "users:list", "roles:list", "dashboard:home"):
         assert f'href="{reverse(view)}"' in page
-    assert 'id="account-summary"' in page
+    assert 'id="account-summary"' not in page
 
 
 def test_my_account_has_identity_and_separates_profile_from_security(rf):
@@ -100,3 +104,27 @@ def test_my_account_has_identity_and_separates_profile_from_security(rf):
     assert 'id="account-summary"' in page and 'id="account-security"' in page
     assert "Ana Ruiz" in page and "ana@example.invalid" in page
     assert "Los datos del perfil son de solo lectura." in page
+
+
+def test_admin_profile_never_renders_operational_dashboard(rf, monkeypatch):
+    from apps.access_control.templatetags import role_navigation
+
+    admin = AdminPanelAccount()
+    monkeypatch.setattr(role_navigation, "current_session_actor", lambda account, *, lock: account)
+    monkeypatch.setattr(role_navigation, "configured_groups", dict)
+    monkeypatch.setattr(role_navigation, "require_role_manager", lambda actor, groups: None)
+
+    page = render_panel(rf, admin)
+
+    assert 'id="panel-title">Mi cuenta</h1>' in page
+    assert 'id="account-summary"' in page
+    assert 'id="admin-overview"' not in page and 'id="admin-shortcuts"' not in page
+    assert 'href="/panel/inicio/"' in page
+
+
+def test_anonymous_control_requires_login_and_is_not_cached(client):
+    url = reverse("dashboard:control")
+    response = client.get(url)
+    assert response.status_code == 302
+    assert response.headers["Location"] == f"{reverse('accounts:login')}?next={url}"
+    assert "no-store" in response.headers["Cache-Control"]

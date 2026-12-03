@@ -93,6 +93,7 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 | --- | --- | --- |
 | Portada | `/` | Conocer el sistema e ir al inicio de sesión. |
 | Iniciar sesión | `/cuentas/iniciar-sesion/` | Validar la cuenta y abrir la sesión. |
+| Inicio · Panel de control | `/panel/inicio/` | Solo el Administrador: indicadores, gráficos y actividad reciente. |
 | Mi cuenta | `/panel/` | Consultar tu propio perfil. |
 | Cambiar contraseña | `/cuentas/cambiar-contrasena/` | Cambiar tu contraseña confirmando la actual. |
 | Usuarios | `/usuarios/` | Con permiso: buscar, crear, consultar, editar, activar y desactivar cuentas. |

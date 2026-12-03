@@ -1,49 +1,67 @@
 {% load l10n %}
-<section aria-labelledby="admin-overview">
-  <div class="sa-panel-heading-row">
-    <h2 id="admin-overview">Resumen del sistema</h2>
-    <a href="{% url 'users:list' %}">Ver usuarios</a>
-  </div>
-  <dl class="sa-metrics">
-    <div><dt>{% include "layout/icon.html" with name="users" only %} Cuentas gestionables</dt><dd>{{ overview.accounts.total }}</dd></div>
-    <div><dt>Cuentas activas</dt><dd>{{ overview.accounts.active }}</dd></div>
-    <div><dt>Cuentas inactivas</dt><dd>{{ overview.accounts.inactive }}</dd></div>
-    <div><dt>{% include "layout/icon.html" with name="shield" only %} Roles configurados</dt><dd>{{ overview.role_count }}</dd></div>
+<section class="sa-control-metric-section" aria-labelledby="admin-overview">
+  <h2 id="admin-overview" class="sa-sr">Resumen del sistema</h2>
+  <dl class="sa-control-metrics">
+    <div><dt><span class="sa-metric-icon sa-metric-icon--blue">{% include "layout/icon.html" with name="users" only %}</span>Cuentas gestionables</dt><dd>{{ overview.accounts.total }}</dd></div>
+    <div><dt><span class="sa-metric-icon sa-metric-icon--mint">{% include "layout/icon.html" with name="account" only %}</span>Cuentas activas</dt><dd>{{ overview.accounts.active }}</dd></div>
+    <div><dt><span class="sa-metric-icon sa-metric-icon--violet">{% include "layout/icon.html" with name="shield" only %}</span>Roles definidos</dt><dd>{{ overview.role_count }}</dd></div>
     {% if overview.days %}
-      <div><dt>Accesos fallidos <small>Últimos 7 días</small></dt><dd>{{ overview.failed_count }}</dd></div>
+      <div><dt><span class="sa-metric-icon sa-metric-icon--amber">{% include "layout/icon.html" with name="audit" only %}</span>Accesos fallidos<span class="sa-sr"> en los últimos siete días</span></dt><dd>{{ overview.failed_count }}</dd></div>
     {% endif %}
   </dl>
 </section>
 
-<div class="sa-panel-columns">
+<div class="sa-control-charts{% if not overview.days %} sa-control-charts--single{% endif %}">
   {% if overview.days %}
     <section class="sa-panel-card" aria-labelledby="login-activity">
-      <div class="sa-panel-card-heading"><h2 id="login-activity">Actividad de autenticación</h2><p>Últimos 7 días · hora local del sistema</p></div>
+      <div class="sa-panel-card-heading"><h2 id="login-activity">Actividad de autenticación</h2><p>Últimos 7 días · accesos correctos y fallidos</p></div>
       {% if overview.has_activity %}
-        <table class="sa-chart-table">
-          <thead><tr><th scope="col">Día</th><th scope="col">Correctos</th><th scope="col">Fallidos</th></tr></thead>
-          <tbody>
-            {% for day in overview.days %}
-              <tr>
-                <th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"d/m" }}</time></th>
-                <td><meter aria-hidden="true" min="0" max="{{ overview.activity_max|unlocalize }}" value="{{ day.success|unlocalize }}"></meter> {{ day.success }}</td>
-                <td><meter class="sa-meter-danger" aria-hidden="true" min="0" max="{{ overview.activity_max|unlocalize }}" value="{{ day.failed|unlocalize }}"></meter> {{ day.failed }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <div class="sa-control-plot" aria-hidden="true">
+          <svg viewBox="0 0 600 120" preserveAspectRatio="none" focusable="false">
+            <path class="sa-plot-grid" d="M0 20h600M0 49h600M0 78h600M0 108h600"/>
+            <polygon class="sa-plot-fill" points="12,108 {{ auth_chart_points }} 588,108"/>
+            <polyline class="sa-plot-line" points="{{ auth_chart_points }}"/>
+          </svg>
+          <div class="sa-plot-labels">{% for day in overview.days %}<span>{{ day.day|date:"D" }}</span>{% endfor %}</div>
+        </div>
+        <details class="sa-control-chart-data">
+          <summary>Ver datos por día</summary>
+          <table class="sa-chart-table">
+            <thead><tr><th scope="col">Día</th><th scope="col">Correctos</th><th scope="col">Fallidos</th></tr></thead>
+            <tbody>
+              {% for day in overview.days %}
+                <tr>
+                  <th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"d/m" }}</time></th>
+                  <td>{{ day.success }}</td><td>{{ day.failed }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </details>
       {% else %}
         <p class="sa-panel-empty">No hay inicios de sesión registrados en este periodo.</p>
       {% endif %}
     </section>
   {% endif %}
+
   <section class="sa-panel-card" aria-labelledby="account-distribution">
-    <div class="sa-panel-card-heading"><h2 id="account-distribution">Estado de cuentas</h2><p>Incluye solo las cuentas gestionables.</p></div>
+    <div class="sa-panel-card-heading"><h2 id="account-distribution">Estado de cuentas</h2><p>Solo cuentas gestionables</p></div>
     {% if overview.accounts.total %}
-      <dl class="sa-account-distribution">
-        <div><dt>Activas</dt><dd><meter aria-hidden="true" min="0" max="{{ overview.accounts.total|unlocalize }}" value="{{ overview.accounts.active|unlocalize }}"></meter> {{ overview.accounts.active }}</dd></div>
-        <div><dt>Inactivas</dt><dd><meter aria-hidden="true" min="0" max="{{ overview.accounts.total|unlocalize }}" value="{{ overview.accounts.inactive|unlocalize }}"></meter> {{ overview.accounts.inactive }}</dd></div>
-      </dl>
+      <div class="sa-control-distribution">
+        {% widthratio overview.accounts.active overview.accounts.total 100 as active_percent %}
+        <div class="sa-control-donut" aria-hidden="true">
+          <svg viewBox="0 0 112 112" focusable="false">
+            <circle class="sa-donut-track" cx="56" cy="56" r="45"/>
+            <circle class="sa-donut-value" cx="56" cy="56" r="45" pathLength="100"
+                    stroke-dasharray="{{ active_percent|unlocalize }} 100" transform="rotate(-90 56 56)"/>
+          </svg>
+          <div><strong>{{ overview.accounts.total }}</strong><span>Cuentas</span></div>
+        </div>
+        <dl class="sa-control-legend">
+          <div><dt>Activas</dt><dd>{{ overview.accounts.active }}</dd></div>
+          <div><dt>Inactivas</dt><dd>{{ overview.accounts.inactive }}</dd></div>
+        </dl>
+      </div>
     {% else %}
       <p class="sa-panel-empty">Todavía no hay cuentas gestionables.</p>
     {% endif %}
@@ -51,10 +69,10 @@
 </div>
 
 {% if overview.days %}
-  <section class="sa-panel-card" aria-labelledby="recent-activity">
+  <section class="sa-panel-card sa-control-recent" aria-labelledby="recent-activity">
     <div class="sa-panel-card-heading sa-panel-heading-row">
-      <div><h2 id="recent-activity">Actividad reciente</h2><p>Hasta seis eventos registrados en la bitácora.</p></div>
-      <a href="{% url 'audit:history' %}">Ver auditoría</a>
+      <h2 id="recent-activity">Actividad reciente</h2>
+      <a href="{% url 'audit:history' %}">Ver auditoría <span aria-hidden="true">→</span></a>
     </div>
     {% if overview.recent_events %}
       <div class="sa-panel-table-wrap" role="region" aria-labelledby="recent-activity" tabindex="0">
@@ -65,7 +83,11 @@
               <tr>
                 <td>{{ event.actor.username|default:"No identificado" }}</td>
                 <td>{{ event.get_kind_display }}</td>
-                <td>{% if event.kind == 'login_failed' %}<span class="sa-panel-status sa-panel-status-error">Fallido</span>{% else %}<span class="sa-panel-status">Registrado</span>{% endif %}</td>
+                <td>
+                  {% if event.kind == 'login_failed' %}<span class="sa-panel-status sa-panel-status-error">Fallido</span>
+                  {% elif event.kind == 'login_succeeded' %}<span class="sa-panel-status">Correcto</span>
+                  {% else %}<span class="sa-panel-status sa-control-recorded">Registrado</span>{% endif %}
+                </td>
                 <td><time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:"d/m/Y, H:i" }}</time></td>
               </tr>
             {% endfor %}
