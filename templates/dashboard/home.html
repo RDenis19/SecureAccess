@@ -22,6 +22,10 @@
     {% endif %}
   </header>
 
+  {% if overview %}
+    {% include "dashboard/overview.html" %}
+  {% endif %}
+
   {% if show_roles %}
     <section class="sa-panel-card" aria-labelledby="admin-shortcuts">
       <div class="sa-panel-card-heading">

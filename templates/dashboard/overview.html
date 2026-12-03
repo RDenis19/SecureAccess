@@ -1,0 +1,79 @@
+{% load l10n %}
+<section aria-labelledby="admin-overview">
+  <div class="sa-panel-heading-row">
+    <h2 id="admin-overview">Resumen del sistema</h2>
+    <a href="{% url 'users:list' %}">Ver usuarios</a>
+  </div>
+  <dl class="sa-metrics">
+    <div><dt>{% include "layout/icon.html" with name="users" only %} Cuentas gestionables</dt><dd>{{ overview.accounts.total }}</dd></div>
+    <div><dt>Cuentas activas</dt><dd>{{ overview.accounts.active }}</dd></div>
+    <div><dt>Cuentas inactivas</dt><dd>{{ overview.accounts.inactive }}</dd></div>
+    <div><dt>{% include "layout/icon.html" with name="shield" only %} Roles configurados</dt><dd>{{ overview.role_count }}</dd></div>
+    {% if overview.days %}
+      <div><dt>Accesos fallidos <small>Últimos 7 días</small></dt><dd>{{ overview.failed_count }}</dd></div>
+    {% endif %}
+  </dl>
+</section>
+
+<div class="sa-panel-columns">
+  {% if overview.days %}
+    <section class="sa-panel-card" aria-labelledby="login-activity">
+      <div class="sa-panel-card-heading"><h2 id="login-activity">Actividad de autenticación</h2><p>Últimos 7 días · hora local del sistema</p></div>
+      {% if overview.has_activity %}
+        <table class="sa-chart-table">
+          <thead><tr><th scope="col">Día</th><th scope="col">Correctos</th><th scope="col">Fallidos</th></tr></thead>
+          <tbody>
+            {% for day in overview.days %}
+              <tr>
+                <th scope="row"><time datetime="{{ day.day|date:'Y-m-d' }}">{{ day.day|date:"d/m" }}</time></th>
+                <td><meter aria-hidden="true" min="0" max="{{ overview.activity_max|unlocalize }}" value="{{ day.success|unlocalize }}"></meter> {{ day.success }}</td>
+                <td><meter class="sa-meter-danger" aria-hidden="true" min="0" max="{{ overview.activity_max|unlocalize }}" value="{{ day.failed|unlocalize }}"></meter> {{ day.failed }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="sa-panel-empty">No hay inicios de sesión registrados en este periodo.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  <section class="sa-panel-card" aria-labelledby="account-distribution">
+    <div class="sa-panel-card-heading"><h2 id="account-distribution">Estado de cuentas</h2><p>Incluye solo las cuentas gestionables.</p></div>
+    {% if overview.accounts.total %}
+      <dl class="sa-account-distribution">
+        <div><dt>Activas</dt><dd><meter aria-hidden="true" min="0" max="{{ overview.accounts.total|unlocalize }}" value="{{ overview.accounts.active|unlocalize }}"></meter> {{ overview.accounts.active }}</dd></div>
+        <div><dt>Inactivas</dt><dd><meter aria-hidden="true" min="0" max="{{ overview.accounts.total|unlocalize }}" value="{{ overview.accounts.inactive|unlocalize }}"></meter> {{ overview.accounts.inactive }}</dd></div>
+      </dl>
+    {% else %}
+      <p class="sa-panel-empty">Todavía no hay cuentas gestionables.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if overview.days %}
+  <section class="sa-panel-card" aria-labelledby="recent-activity">
+    <div class="sa-panel-card-heading sa-panel-heading-row">
+      <div><h2 id="recent-activity">Actividad reciente</h2><p>Hasta seis eventos registrados en la bitácora.</p></div>
+      <a href="{% url 'audit:history' %}">Ver auditoría</a>
+    </div>
+    {% if overview.recent_events %}
+      <div class="sa-panel-table-wrap" role="region" aria-labelledby="recent-activity" tabindex="0">
+        <table class="sa-chart-table">
+          <thead><tr><th scope="col">Usuario</th><th scope="col">Evento</th><th scope="col">Estado</th><th scope="col">Fecha y hora</th></tr></thead>
+          <tbody>
+            {% for event in overview.recent_events %}
+              <tr>
+                <td>{{ event.actor.username|default:"No identificado" }}</td>
+                <td>{{ event.get_kind_display }}</td>
+                <td>{% if event.kind == 'login_failed' %}<span class="sa-panel-status sa-panel-status-error">Fallido</span>{% else %}<span class="sa-panel-status">Registrado</span>{% endif %}</td>
+                <td><time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:"d/m/Y, H:i" }}</time></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="sa-panel-empty">La bitácora aún no tiene eventos.</p>
+    {% endif %}
+  </section>
+{% endif %}
