@@ -55,6 +55,8 @@ Para activar y consultar el registro, sigue la [guía de auditoría](docs/archit
 
 Consulta los [hallazgos y correcciones de la fase 7](docs/architecture/phase-7.md) para conocer los cambios en la revisión de permisos.
 
+La [guía de pruebas de la fase 8](docs/architecture/phase-8.md) explica cómo repetir los cinco casos académicos y los recorridos funcionales de SecureAccess.
+
 ## Trabajar en equipo
 
 - `main`: versión estable. `develop`: integración. Cada cambio entra por una rama `feature/…` y un Pull Request revisado por otro integrante.
