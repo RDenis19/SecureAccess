@@ -96,7 +96,7 @@ AXES_SENSITIVE_PARAMETERS = [
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "dashboard:home"
-LOGOUT_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "accounts:login"
 CSRF_FAILURE_VIEW = "apps.core.views.csrf_failure"
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"

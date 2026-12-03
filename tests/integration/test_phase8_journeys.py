@@ -99,7 +99,7 @@ def test_logout_removes_the_previous_authenticated_session(browser, settings, ac
     previous = browser.session.session_key
     assert Session.objects.filter(session_key=previous).exists()
     result = send_form(browser, settings, reverse("accounts:logout"), {})
-    assert result.status_code == 302 and result.headers["Location"] == reverse("core:home")
+    assert result.status_code == 302 and result.headers["Location"] == reverse("accounts:login")
     assert str(result.cookies[settings.SESSION_COOKIE_NAME]["max-age"]) == "0"
     assert not Session.objects.filter(session_key=previous).exists()
     assert browser.get(reverse("dashboard:home")).status_code == 302

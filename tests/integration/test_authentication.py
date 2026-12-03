@@ -40,6 +40,8 @@ def test_login_rotates_session_and_does_not_accept_an_external_return(client, ac
     cookie = response.cookies[settings.SESSION_COOKIE_NAME]
     assert cookie["httponly"] and cookie["samesite"] == "Lax" and not cookie["expires"]
     assert identify_hasher(account[0].password).algorithm == "argon2"
+    entry = client.get(reverse("core:home"))
+    assert entry.status_code == 302 and entry.headers["Location"] == reverse("dashboard:home")
     panel = client.get(reverse("dashboard:home"))
     assert panel.status_code == 200 and account[0].username in panel.content.decode()
     assert "no-store" in panel.headers["Cache-Control"]
@@ -49,7 +51,7 @@ def test_post_logout_and_server_expiration_invalidate_sessions(client, account, 
     login(client, account)
     old_key = client.session.session_key
     logout = client.post(reverse("accounts:logout"))
-    assert logout.headers["Location"] == reverse("core:home")
+    assert logout.headers["Location"] == reverse("accounts:login")
     assert not Session.objects.filter(session_key=old_key).exists()
     assert client.get(reverse("dashboard:home")).status_code == 302
 

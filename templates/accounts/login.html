@@ -1,44 +1,66 @@
 {% extends "core/public_layout.html" %}
 {% load static %}
 {% block title %}Iniciar sesión | SecureAccess{% endblock %}
+{% block body_class %}sa-public sa-signin-screen{% endblock %}
+{% block public_header %}{% endblock %}
+{% block main_class %}sa-signin-main{% endblock %}
 {% block content %}
 <section class="sa-signin" aria-labelledby="login-title">
   <aside class="sa-signin-brand" aria-label="Acerca de SecureAccess">
-    <svg viewBox="0 0 200 180" width="200" height="180" class="sa-signin-mark" fill="none" aria-hidden="true">
-      <g stroke="currentColor" stroke-width="1"><circle cx="100" cy="90" r="68" opacity=".25"/><circle cx="100" cy="90" r="45" opacity=".45"/><path opacity=".45" d="M15 90h26m118 0h26M100 6v19m0 130v19"/><circle cx="100" cy="22" r="3" fill="currentColor"/></g>
-      <path d="m100 53 29 12v22c0 18-13 31-29 40-16-9-29-22-29-40V65zM86 88l9 9 18-19" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>
-    <p class="sa-signin-brand-name">SecureAccess</p>
-    <p>Gestión de identidades y accesos</p>
+    {% include "layout/brand.html" %}
+    <div class="sa-signin-art">
+      <svg viewBox="0 0 420 360" width="420" height="360" class="sa-signin-mark" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.6"><circle cx="210" cy="180" r="145" opacity=".32"/><circle cx="210" cy="180" r="112" stroke-dasharray="6 8" opacity=".38"/><circle cx="210" cy="180" r="77" opacity=".32"/><path opacity=".5" d="M10 180h55m290 0h55M210 14v21m0 290v21"/></g>
+        <g fill="currentColor"><circle cx="210" cy="35" r="4"/><circle cx="210" cy="325" r="4"/><circle cx="108" cy="77" r="4"/><circle cx="312" cy="283" r="4"/><circle cx="98" cy="180" r="4"/><circle cx="322" cy="180" r="4"/></g>
+        <path d="m210 111 55 22v37c0 35-19 59-55 80-36-21-55-45-55-80v-37z" fill="#123e42" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M196 175v-13a14 14 0 0 1 28 0v13" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <rect x="190" y="173" width="40" height="34" rx="7" fill="currentColor"/>
+        <path d="M210 190v6" stroke="#101e30" stroke-width="4" stroke-linecap="round"/><circle cx="210" cy="188" r="4" fill="#101e30"/>
+      </svg>
+    </div>
+    <div class="sa-signin-brand-copy">
+      <p class="sa-signin-brand-name">Tu identidad. Tu acceso.</p>
+      <p>Gestiona identidades y permisos desde una sola plataforma.</p>
+    </div>
   </aside>
   <div class="sa-signin-fields">
-    <h1 id="login-title">Bienvenido a SecureAccess</h1>
-    <p class="muted">Inicia sesión con el usuario que te asignaron.</p>
-    {% for message in messages %}<p class="feedback confirmation" role="status">{{ message }}</p>{% endfor %}
-    <form method="post" action="{% url 'accounts:login' %}">
-      {% csrf_token %}
-      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
-      {% if form.non_field_errors %}
-        <div class="feedback error" role="alert">{{ form.non_field_errors }}</div>
-      {% endif %}
-      {% for field in form.visible_fields %}
-        <div class="form-field">
-          {{ field.label_tag }}
-          {% if field.name == "password" %}
-            <div class="sa-signin-password">
-              {{ field }}
-              <button class="button button-outline user-password-toggle" type="button" hidden
-                      data-password-label="la contraseña" aria-controls="{{ field.id_for_label }}"
-                      aria-label="Mostrar la contraseña">Mostrar</button>
-            </div>
-          {% else %}{{ field }}{% endif %}
-          {% if field.help_text %}<div id="{{ field.auto_id }}_helptext" class="field-help">{{ field.help_text }}</div>{% endif %}
-          {{ field.errors }}
-        </div>
-      {% endfor %}
-      <button class="button button-primary button-wide" type="submit">Iniciar sesión</button>
-    </form>
+    <div class="sa-signin-card">
+      <span class="sa-signin-emblem">{% include "layout/icon.html" with name="shield" only %}</span>
+      <h1 id="login-title">Bienvenido de nuevo</h1>
+      <p class="muted">Ingresa tus credenciales para acceder a SecureAccess.</p>
+      {% for message in messages %}<p class="feedback confirmation" role="status">{{ message }}</p>{% endfor %}
+      <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+        {% if form.non_field_errors %}<div class="feedback error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form.visible_fields %}
+          <div class="form-field">
+            {{ field.label_tag }}
+            {% if field.name == "password" %}
+              <div class="sa-signin-password">
+                {{ field }}
+                <button class="user-password-toggle sa-signin-eye" type="button" hidden
+                        data-password-label="la contraseña" aria-controls="{{ field.id_for_label }}"
+                        aria-label="Mostrar la contraseña" title="Mostrar la contraseña">
+                  <svg class="sa-signin-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                    <path d="M2.5 12c2.3-4 5.7-6 9.5-6s7.2 2 9.5 6c-2.3 4-5.7 6-9.5 6s-7.2-2-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>
+                  </svg>
+                  <svg class="sa-signin-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 3l18 18M9 6.5A9.8 9.8 0 0 1 12 6c3.8 0 7.2 2 9.5 6a16.2 16.2 0 0 1-3.1 3.6M6.4 7.8A15 15 0 0 0 2.5 12c2.3 4 5.7 6 9.5 6a11 11 0 0 0 4.2-.8"/>
+                  </svg>
+                  <span class="sa-sr" data-password-toggle-text>Mostrar</span>
+                </button>
+              </div>
+            {% else %}{{ field }}{% endif %}
+            {% if field.help_text %}<div id="{{ field.auto_id }}_helptext" class="field-help">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="button button-primary button-wide sa-signin-submit" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="sa-signin-help">¿Problemas para acceder? <strong>Contacta al administrador.</strong></p>
+    </div>
   </div>
 </section>
 <script src="{% static 'users/password-visibility.js' %}" defer></script>

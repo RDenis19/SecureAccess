@@ -91,7 +91,7 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 
 | Pantalla | Ruta | Qué permite |
 | --- | --- | --- |
-| Portada | `/` | Conocer el sistema e ir al inicio de sesión. |
+| Entrada | `/` | Redirige al inicio de sesión o a **Mi cuenta** si ya iniciaste sesión. |
 | Iniciar sesión | `/cuentas/iniciar-sesion/` | Validar la cuenta y abrir la sesión. |
 | Inicio · Panel de control | `/panel/inicio/` | Solo el Administrador: indicadores, gráficos y actividad reciente. |
 | Mi cuenta | `/panel/` | Consultar tu propio perfil. |
@@ -99,7 +99,7 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 | Usuarios | `/usuarios/` | Con permiso: buscar, crear, consultar, editar, activar y desactivar cuentas. |
 | Roles y permisos | `/roles/` | Como Administrador: consultar y asignar roles. Cambiar un rol invalida las sesiones anteriores de la cuenta afectada. |
 | Auditoría | `/auditoria/` | Con permiso: consultar y filtrar los eventos, sin opciones de edición. |
-| Cerrar sesión | Botón del menú | Terminar la sesión desde cualquier pantalla autenticada. |
+| Cerrar sesión | Botón del menú | Terminar la sesión y volver directamente al inicio de sesión. |
 
 ## Recorrido para revisar el sistema
 

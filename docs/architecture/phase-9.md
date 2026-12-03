@@ -49,20 +49,20 @@ De vuelta en PowerShell, prepara el rol de esa cuenta e inicia el servidor:
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-Abre [la portada](http://127.0.0.1:8000/) y entra como `gestor_demo`. El Administrador de SecureAccess no es un superusuario de Django. Desde **Usuarios → Nueva cuenta** puedes crear otra cuenta para probar la experiencia de usuario común. Para detener el servidor, pulsa `Ctrl+C` en PowerShell.
+Abre [SecureAccess](http://127.0.0.1:8000/) y entra como `gestor_demo`. El Administrador de SecureAccess no es un superusuario de Django. Desde **Usuarios → Nueva cuenta** puedes crear otra cuenta para probar la experiencia de usuario común. Para detener el servidor, pulsa `Ctrl+C` en PowerShell.
 
 ## 3. Qué hace cada pantalla
 
 | Pantalla | Dirección local | Acceso y uso |
 |---|---|---|
-| Portada | [`/`](http://127.0.0.1:8000/) | Presentación del sistema y entrada al inicio de sesión. |
+| Entrada | [`/`](http://127.0.0.1:8000/) | Redirige al login o a **Mi cuenta** si la sesión ya está activa. |
 | Iniciar sesión | [`/cuentas/iniciar-sesion/`](http://127.0.0.1:8000/cuentas/iniciar-sesion/) | Valida las credenciales, abre la sesión y lleva a **Mi cuenta**. |
 | Mi cuenta | [`/panel/`](http://127.0.0.1:8000/panel/) | Cada usuario autenticado consulta su propio perfil. |
 | Cambiar contraseña | [`/cuentas/cambiar-contrasena/`](http://127.0.0.1:8000/cuentas/cambiar-contrasena/) | La cuenta autenticada confirma su contraseña actual y elige una nueva. |
 | Usuarios | [`/usuarios/`](http://127.0.0.1:8000/usuarios/) | Una cuenta autorizada busca, crea, consulta, edita, activa o desactiva cuentas habituales mediante las acciones de la tabla. |
 | Roles y permisos | [`/roles/`](http://127.0.0.1:8000/roles/) | El Administrador consulta y asigna los roles. Un cambio de rol invalida las sesiones anteriores de esa cuenta. |
 | Auditoría | [`/auditoria/`](http://127.0.0.1:8000/auditoria/) | Con permiso de lectura, consulta y filtra accesos y cambios en una bitácora sin opciones de edición. |
-| Cerrar sesión | Botón del menú | Envía un formulario protegido y elimina la sesión del servidor. No es un enlace para abrir directamente. |
+| Cerrar sesión | Botón del menú | Envía un formulario protegido y elimina la sesión del servidor. Luego redirige directamente al inicio de sesión. |
 
 ## 4. Recorrido breve de demostración
 

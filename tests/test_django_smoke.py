@@ -2,11 +2,12 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 
-def test_foundation_route(client):
+def test_root_redirects_anonymous_visitors_directly_to_login(client):
     response = client.get(reverse("core:home"))
 
-    assert response.status_code == 200
-    assert "Accede a tu cuenta" in response.content.decode("utf-8")
+    assert response.status_code == 302
+    assert response.headers["Location"] == reverse("accounts:login")
+    assert "no-store" in response.headers["Cache-Control"]
 
 
 def test_application_uses_the_custom_user_and_database_settings(settings):

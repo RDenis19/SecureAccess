@@ -97,7 +97,9 @@ def test_sign_in_keeps_django_fields_and_a_local_password_toggle(client):
     response = client.get(path, {"next": reverse("dashboard:home")})
     html = response.content.decode()
 
-    assert "Bienvenido a SecureAccess" in html
+    assert "Bienvenido de nuevo" in html
+    assert 'class="sa-public sa-signin-screen"' in html
+    assert 'class="sa-signin-eye-open"' in html and 'class="sa-signin-eye-closed"' in html
     assert 'id="sa-navigation"' not in html
     assert 'type="password" name="password"' in html
     assert 'aria-controls="id_password"' in html and 'data-password-label="la contraseña"' in html

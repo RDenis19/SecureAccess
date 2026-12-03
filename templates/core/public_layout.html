@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="{% static 'core/access.css' %}">
   <link rel="stylesheet" href="{% static 'core/public.css' %}">
 </head>
-<body class="sa-public">
+<body class="{% block body_class %}sa-public{% endblock %}">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="topbar"><div class="frame topbar-inner">{% include "layout/brand.html" %}</div></header>
-  <main id="contenido" class="frame sa-public-main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% block public_header %}<header class="topbar"><div class="frame topbar-inner">{% include "layout/brand.html" %}</div></header>{% endblock %}
+  <main id="contenido" class="{% block main_class %}frame sa-public-main{% endblock %}" tabindex="-1">{% block content %}{% endblock %}</main>
 </body>
 </html>
