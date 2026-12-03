@@ -1,0 +1,28 @@
+# Rediseño UI/UX de SecureAccess
+Rama: codex/secureaccess-ui. Entrega local por fases. Verificación: Django check, pytest y revisión visual responsiva.
+Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAccess». Las cifras de la maqueta no son datos.
+
+## Specs
+
+- S1. «Definir paleta de colores y Design System».
+- S2. «Implementar sidebar colapsable» e «Implementar header y menú de perfil».
+- S3. «Rediseñar dashboard administrativo» y «Rediseñar dashboard del usuario común».
+- S4. «Rediseñar tabla de usuarios», «Rediseñar formularios de creación y edición» y «Rediseñar roles y permisos».
+- S5. «Rediseñar auditoría», «Rediseñar mi cuenta», «Rediseñar inicio de sesión» y «Rediseñar páginas de error».
+- S6. «Comprobar diseño responsive» y «Ejecutar pruebas funcionales y de seguridad».
+- S7. «Conserva las rutas, nombres de URL, permisos y mecanismos de autenticación.» «No inventes datos estadísticos ni funcionalidades que no estén implementadas.»
+
+## Tasks
+
+- T1 — S1, S7 · inline · completado en esta entrega local: tokens CSS y adopción en los estilos comunes.
+- T2 — S2, S7 · pendiente: navegación y cabecera.
+- T3 — S3, S7 · pendiente: paneles según permisos y datos reales disponibles.
+- T4 — S4, S7 · pendiente: usuarios y roles.
+- T5 — S5, S7 · pendiente: auditoría, cuenta, acceso y errores.
+- T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
+
+## Log
+
+- L1: «perfecto ahora si vamos arreglar para que visual se vea mucho mas bonito si porfavor» y lista de alcance en S1–S6.
+- L2: base inspeccionada: Django Templates con base compartida, perfiles en /panel/ y estilos locales. No se modifica .vscode ni se publica a GitHub. Espejo Engram pendiente: dos proyectos candidatos.
+- L3: contraste de seis pares validado (se corrigió el texto de error tras la primera medición), Django check sin incidencias, pytest 22 aprobadas y 65 omitidas por requerir integración. Verificación visual en navegador pendiente.
