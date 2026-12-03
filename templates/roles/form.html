@@ -1,20 +1,33 @@
-{% extends "users/layout.html" %}
+{% extends "roles/layout.html" %}
 {% block title %}Cambiar rol | SecureAccess{% endblock %}
 {% block content %}
-<section class="content-panel narrow user-form" aria-labelledby="role-title">
-  <a class="user-back" href="{% url 'roles:list' %}">Volver a roles y permisos</a>
-  <h1 id="role-title">Cambiar rol</h1>
-  <dl class="account-details">
-    <div><dt>Cuenta</dt><dd>{{ account.get_username }}</dd></div>
-    <div><dt>Rol actual</dt><dd>{{ current_role }}</dd></div>
-  </dl>
-  <p class="muted">Si guardas un cambio, esta cuenta tendrá que iniciar sesión de nuevo.</p>
-  <form method="post">
+<section class="user-form user-account-editor sa-role-editor" aria-labelledby="role-title">
+  <header class="user-editor-heading">
+    <a class="user-back" href="{% url 'roles:list' %}">Volver a roles y permisos</a>
+    <h1 id="role-title">Cambiar rol</h1>
+    <p class="muted">Revisa la cuenta y elige el rol que quieres asignar.</p>
+  </header>
+  <form class="user-editor-card" method="post">
     {% csrf_token %}
-    {% include "accounts/form_fields.html" %}
-    <div class="actions">
-      <button class="button button-primary" type="submit">Guardar rol</button>
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <dl class="sa-role-account">
+      <div><dt>Cuenta</dt><dd>{{ account.get_username }}</dd></div>
+      <div><dt>Rol actual</dt><dd><span class="sa-role-badge{% if account.administrator %} sa-role-badge--admin{% else %} sa-role-badge--common{% endif %}">{{ current_role }}</span></dd></div>
+    </dl>
+    <fieldset class="user-editor-section">
+      <legend>Nuevo rol</legend>
+      {% include "accounts/form_fields.html" %}
+    </fieldset>
+    <section class="sa-role-impact" aria-labelledby="role-impact-title">
+      {% include "layout/icon.html" with name="shield" only %}
+      <div>
+        <h2 id="role-impact-title">Qué pasa al guardar</h2>
+        <p>Si cambias el rol, se cerrarán las sesiones anteriores de esta cuenta y tendrá que iniciar sesión de nuevo.</p>
+      </div>
+    </section>
+    <div class="actions user-editor-actions">
       <a class="button button-outline" href="{% url 'roles:list' %}">Cancelar</a>
+      <button class="button button-primary" type="submit">Guardar rol</button>
     </div>
   </form>
 </section>

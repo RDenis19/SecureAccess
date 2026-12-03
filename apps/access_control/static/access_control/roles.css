@@ -1,0 +1,89 @@
+.sa-roles { display: grid; gap: 1.5rem; }
+.sa-roles h2, .sa-role-impact h2 { margin: 0 0 .4rem; font-size: 1.1rem; font-weight: 700; }
+.sa-role-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.sa-role-card {
+  min-width: 0;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-panel);
+  background: var(--sa-surface);
+}
+.sa-role-card h3 { margin: .6rem 0 .3rem; font-size: 1rem; font-weight: 700; }
+.sa-role-card p { margin: 0 0 .55rem; color: var(--sa-muted-text); }
+.sa-role-card ul { margin: 0; padding-inline-start: 1.15rem; }
+.sa-role-card li + li { margin-top: .25rem; }
+.sa-role-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-success-soft);
+  color: var(--sa-primary-hover);
+}
+.sa-role-assign { margin-top: 0; min-width: 0; overflow: clip; }
+.sa-role-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 1.2rem 1.25rem .25rem;
+}
+.sa-role-section-heading p { margin: 0; }
+.sa-role-count { font-weight: 650; font-size: .9rem; color: var(--sa-muted-text); }
+.sa-role-assign .user-filters { margin-bottom: .25rem; }
+.sa-role-table { min-width: 26rem; }
+.sa-role-table thead { --bs-table-bg: var(--sa-background); }
+.sa-role-table-wrap:focus-visible { outline: 3px solid var(--sa-primary); outline-offset: -4px; }
+.sa-role-action { white-space: nowrap; }
+.sa-role-badge {
+  display: inline-block;
+  padding: .25rem .65rem;
+  font-size: .85rem;
+  font-weight: 650;
+  border-radius: 1rem;
+}
+.sa-role-badge--admin { background: #e8efff; color: #203d8a; }
+.sa-role-badge--common { background: var(--sa-success-soft); color: var(--sa-primary-hover); }
+.sa-role-empty { padding: 1.25rem; border-top: 1px solid var(--sa-border); }
+.sa-role-empty h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.sa-role-empty p:last-child { margin-bottom: 0; }
+.sa-role-editor { max-width: 44rem; }
+.sa-role-account {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  padding: .9rem 1rem;
+  margin: 0 0 1.15rem;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-background);
+}
+.sa-role-account dt { font-size: .875rem; color: var(--sa-muted-text); }
+.sa-role-account dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.sa-role-editor select {
+  display: block;
+  width: min(100%, 28rem);
+  min-height: 2.75rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--sa-control-border);
+  border-radius: var(--sa-radius-control);
+  color: var(--sa-text);
+  background-color: var(--sa-surface);
+}
+.sa-role-editor select[aria-invalid="true"] { border-color: var(--sa-danger-text); }
+.sa-role-impact {
+  display: flex;
+  gap: .65rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+  padding: .9rem 1rem;
+  border: 1px solid #e4d6bc;
+  border-radius: var(--sa-radius-control);
+  color: #61400d;
+  background: #fff8e8;
+}
+.sa-role-impact p { margin: 0; }
+@media (max-width: 42rem) {
+  .sa-role-catalog, .sa-role-account { grid-template-columns: minmax(0, 1fr); }
+}

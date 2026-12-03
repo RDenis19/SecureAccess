@@ -1,26 +1,45 @@
-{% extends "users/layout.html" %}
+{% extends "roles/layout.html" %}
 {% block title %}Roles y permisos | SecureAccess{% endblock %}
 {% block content %}
-<section class="user-directory" aria-labelledby="roles-title">
+<section class="sa-roles" aria-labelledby="roles-title">
   <header class="user-heading">
     <div>
       <h1 id="roles-title">Roles y permisos</h1>
-      <p class="muted">Consulta los permisos de cada rol y cambia el acceso de las cuentas activas.</p>
+      <p class="muted">Revisa qué permite cada rol y administra el acceso de las cuentas activas.</p>
     </div>
   </header>
-  <div class="user-surface">
-    <div class="table-responsive user-table-wrap">
-      <table class="table align-middle user-table">
-        <caption class="visually-hidden">Permisos por rol</caption>
-        <thead><tr><th scope="col">Rol</th><th scope="col" class="w-75">Qué permite</th></tr></thead>
-        <tbody>
-          <tr><th scope="row" class="text-nowrap">Administrador</th><td>Gestionar cuentas y asignar roles.</td></tr>
-          <tr><th scope="row" class="text-nowrap">Usuario común</th><td>Consultar su perfil y cambiar su contraseña.</td></tr>
-        </tbody>
-      </table>
+  <section aria-labelledby="role-catalog-title">
+    <h2 id="role-catalog-title">Qué permite cada rol</h2>
+    <div class="sa-role-catalog">
+      <article class="sa-role-card">
+        <div class="sa-role-card-icon">{% include "layout/icon.html" with name="shield" only %}</div>
+        <h3>Administrador</h3>
+        <p>Administra el acceso al sistema.</p>
+        <ul>
+          <li>Crear y editar cuentas, y cambiar su estado.</li>
+          <li>Asignar roles a las cuentas habilitadas.</li>
+          <li>Consultar la bitácora de auditoría.</li>
+        </ul>
+      </article>
+      <article class="sa-role-card">
+        <div class="sa-role-card-icon">{% include "layout/icon.html" with name="account" only %}</div>
+        <h3>Usuario común</h3>
+        <p>Gestiona los datos de su propia cuenta.</p>
+        <ul>
+          <li>Consultar su perfil.</li>
+          <li>Cambiar su contraseña.</li>
+        </ul>
+      </article>
     </div>
-  </div>
-  <div class="user-surface">
+  </section>
+  <section class="sa-role-assign user-surface" aria-labelledby="role-assignment-title">
+    <div class="sa-role-section-heading">
+      <div>
+        <h2 id="role-assignment-title">Asignación de roles</h2>
+        <p class="muted">Solo aparecen las cuentas cuyo rol puedes cambiar.</p>
+      </div>
+      <p class="sa-role-count">{{ page_obj.paginator.count }} cuenta{{ page_obj.paginator.count|pluralize }}{% if query %} con esta búsqueda{% endif %}</p>
+    </div>
     <form class="user-filters" method="get" role="search" aria-label="Buscar cuentas por usuario">
       <div>
         <label for="role-query">Buscar cuenta</label>
@@ -31,19 +50,25 @@
       {% if query %}<a class="button user-clear" href="{% url 'roles:list' %}">Limpiar</a>{% endif %}
     </form>
     {% if page_obj.object_list %}
-      <div class="table-responsive user-table-wrap">
-        <table class="table table-hover align-middle user-table">
+      <div class="table-responsive user-table-wrap sa-role-table-wrap" role="region" aria-labelledby="role-assignment-title" tabindex="0">
+        <table class="table table-hover align-middle user-table sa-role-table">
           <caption class="visually-hidden">Cuentas cuyo rol se puede cambiar</caption>
           <thead><tr><th scope="col">Usuario</th><th scope="col">Rol actual</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
             {% for account in page_obj.object_list %}
               <tr>
                 <th scope="row">{{ account.get_username }}</th>
-                <td>{% if account.administrator %}Administrador{% else %}Usuario común{% endif %}</td>
                 <td>
-                  <a class="user-icon-button" href="{% url 'roles:change' account.pk %}"
-                     title="Cambiar rol" aria-label="Cambiar rol de {{ account.get_username }}">
-                    {% include "users/icon.html" with icon="edit" only %}
+                  {% if account.administrator %}
+                    <span class="sa-role-badge sa-role-badge--admin">Administrador</span>
+                  {% else %}
+                    <span class="sa-role-badge sa-role-badge--common">Usuario común</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a class="button button-outline sa-role-action" href="{% url 'roles:change' account.pk %}"
+                     aria-label="Cambiar rol de {{ account.get_username }}">
+                    {% include "users/icon.html" with icon="edit" only %} Cambiar rol
                   </a>
                 </td>
               </tr>
@@ -63,11 +88,17 @@
         </nav>
       {% endif %}
     {% else %}
-      <div class="user-empty">
-        <h2>No hay cuentas para mostrar</h2>
-        <p class="muted">{% if query %}Prueba con otro nombre de usuario.{% else %}Aquí aparecerán las cuentas activas cuyo rol puedes cambiar.{% endif %}</p>
+      <div class="sa-role-empty">
+        {% if query %}
+          <h3>No encontramos cuentas con esa búsqueda</h3>
+          <p class="muted">Prueba con otro nombre de usuario o limpia la búsqueda.</p>
+          <a class="button button-outline" href="{% url 'roles:list' %}">Ver todas las cuentas</a>
+        {% else %}
+          <h3>No hay cuentas disponibles para cambiar de rol</h3>
+          <p class="muted">Aquí aparecerán las cuentas activas que admitan un cambio de rol.</p>
+        {% endif %}
       </div>
     {% endif %}
-  </div>
+  </section>
 </section>
 {% endblock %}

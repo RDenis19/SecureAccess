@@ -1,0 +1,6 @@
+{% extends "users/layout.html" %}
+{% load static %}
+{% block styles %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'access_control/roles.css' %}">
+{% endblock %}
