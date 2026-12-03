@@ -1,9 +1,5 @@
-{% extends "base.html" %}
+{% extends "core/public_layout.html" %}
 {% block title %}Página no disponible | SecureAccess{% endblock %}
 {% block content %}
-<section class="content-panel narrow">
-  <h1>Página no disponible</h1>
-  <p class="muted">No encontramos la página solicitada.</p>
-  <a class="button button-outline" href="{% url 'core:home' %}">Volver al inicio</a>
-</section>
+  {% include "core/status_panel.html" with code="404" status_icon="home" title="Página no disponible" description="No encontramos la página solicitada. Revisa la dirección o vuelve al inicio." only %}
 {% endblock %}

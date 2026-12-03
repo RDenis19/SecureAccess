@@ -20,7 +20,7 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - T2 — S2, S7 · inline · completado en la entrega de navegación: barra lateral, cabecera y perfil.
 - T3 — S3, S7 · inline · paneles, indicadores y actividad real implementados; riesgo 2 (visibilidad de datos administrativos), verificación independiente realizada.
 - T4 — S4, S7 · inline · entrega visual verificada: directorio, formularios y roles. Conteos globales por rol no incluidos; el listado cuenta solo las cuentas asignables.
-- T5 — S5, S7 · inline · parcial: auditoría, perfil y cambio de contraseña verificados; inicio de sesión y errores pendientes.
+- T5 — S5, S7 · inline · implementado y verificado: auditoría, perfil, contraseña, login, errores y avisos públicos.
 - T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
 
 - T7 — S3, S7, S8 · inline · implementado: separación de Inicio y Mi cuenta; prueba funcional e independiente aprobadas. Riesgo 2: nueva ruta con datos administrativos, conserva el control existente.
@@ -42,3 +42,4 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L13: «Sí, pero es que creo que te estabas confundiendo poniendo varios, o sea información que debería ir en el dashboard en mi cuenta. Por favor, corrige eso, ¿sí? Ya que quiero el dashboard que se vea como la captura que te envío aquí. Por favor».
 - L14: /panel/ conserva Mi cuenta y /panel/inicio/ se protege con la misma revalidación de la vista administrativa. La maqueta dirige la composición, no aporta datos. El gráfico ofrece las cifras por día en una tabla expandible.
 - L15: verificación independiente de 25 casos sin bloqueadores, 110 pruebas en PostgreSQL aislado, Chrome en 1366/928/390. La ruta personal no consulta la bitácora y la nueva ruta no incluye el perfil. No cambia el destino de inicio de sesión ni se publica.
+- L16: login con composición propia, formulario y protecciones existentes, visibilidad de contraseña desde el control local y prioridad al formulario en móvil. 403/404/500 y avisos comparten presentación pública y no requieren recuperar el usuario. Se confirmaron estados HTTP y 113 pruebas en PostgreSQL aislado; Chrome verificó login y 500 en móvil y escritorio.

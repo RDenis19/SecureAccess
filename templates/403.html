@@ -1,9 +1,5 @@
-{% extends "base.html" %}
+{% extends "core/public_layout.html" %}
 {% block title %}Acceso no permitido | SecureAccess{% endblock %}
 {% block content %}
-<section class="content-panel narrow">
-  <h1>Acceso no permitido</h1>
-  <p class="muted">Tu cuenta no tiene permiso para realizar esta acción.</p>
-  <a class="button button-outline" href="{% url 'core:home' %}">Volver al inicio</a>
-</section>
+  {% include "core/status_panel.html" with code="403" status_icon="shield" title="Acceso no permitido" description="Tu cuenta no tiene permiso para realizar esta acción. Vuelve al inicio o consulta con quien administra tu cuenta." only %}
 {% endblock %}

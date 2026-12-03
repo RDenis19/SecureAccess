@@ -90,3 +90,37 @@ def test_password_change_explains_session_effect_and_keeps_existing_fields(rf):
         assert f'id="id_{field}_error"' in page
     assert f'method="post" action="{path}"' in page
     assert 'name="csrfmiddlewaretoken"' in page
+
+
+def test_sign_in_keeps_django_fields_and_a_local_password_toggle(client):
+    path = reverse("accounts:login")
+    response = client.get(path, {"next": reverse("dashboard:home")})
+    html = response.content.decode()
+
+    assert "Bienvenido a SecureAccess" in html
+    assert 'id="sa-navigation"' not in html
+    assert 'type="password" name="password"' in html
+    assert 'aria-controls="id_password"' in html and 'data-password-label="la contraseña"' in html
+    assert f'name="next" value="{reverse("dashboard:home")}"' in html
+    assert 'name="csrfmiddlewaretoken"' in html
+
+
+def test_error_views_show_safe_recovery_without_internal_details(client, rf, settings):
+    from django.views.defaults import permission_denied, server_error
+
+    settings.DEBUG = False
+    missing = client.get("/pagina-que-no-existe/")
+    denied = permission_denied(rf.get("/"), Exception("dato interno ficticio"))
+    broken = server_error(rf.get("/"))
+
+    for response, code, title in (
+        (missing, 404, "Página no disponible"),
+        (denied, 403, "Acceso no permitido"),
+        (broken, 500, "No pudimos cargar la página"),
+    ):
+        html = response.content.decode()
+        assert response.status_code == code
+        assert f"Error {code}" in html and title in html
+        assert "Volver al inicio" in html
+        assert "dato interno ficticio" not in html
+    assert "sa-navigation" not in broken.content.decode()

@@ -1,0 +1,7 @@
+<section class="sa-status-panel" aria-labelledby="notice-title">
+  <span class="sa-status-icon">{% include "layout/icon.html" with name=status_icon only %}</span>
+  {% if code %}<p class="sa-status-code">Error {{ code }}</p>{% endif %}
+  <h1 id="notice-title">{{ title }}</h1>
+  <p class="muted">{{ description }}</p>
+  <a class="button button-primary" href="{% url 'core:home' %}">Volver al inicio</a>
+</section>

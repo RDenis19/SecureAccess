@@ -1,0 +1,51 @@
+.sa-public-main { padding-block: clamp(1.35rem, 5vw, 3.25rem); }
+.sa-signin {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-panel);
+  background: var(--sa-surface);
+  overflow: clip;
+}
+.sa-signin-brand {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 2.25rem;
+  background: var(--sa-sidebar);
+  color: #c3d2e4;
+}
+.sa-signin-brand p { margin: 0; }
+.sa-signin-brand .sa-signin-brand-name { color: var(--sa-surface); font-size: 1.5rem; font-weight: 750; }
+.sa-signin-mark { color: var(--sa-accent); margin: 0 auto 1.1rem; max-width: 100%; }
+.sa-signin-fields { min-width: 0; padding: clamp(1.15rem, 4vw, 2.55rem); }
+.sa-signin-fields h1, .sa-status-panel h1 { font-size: 1.75rem; }
+.sa-signin-password { display: flex; align-items: start; gap: .45rem; }
+.sa-signin-password input { min-width: 0; flex: 1; }
+.sa-signin-password .user-password-toggle { flex: none; min-height: 2.9rem; }
+.sa-signin-password .user-password-toggle[hidden] { display: none; }
+.sa-status-panel {
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  padding: clamp(1.35rem, 5vw, 2.5rem);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-panel);
+  background: var(--sa-surface);
+}
+.sa-status-icon {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  margin-bottom: .9rem;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-success-soft);
+  color: var(--sa-primary-hover);
+}
+.sa-status-code { color: var(--sa-muted-text); font-size: .875rem; font-weight: 650; margin: 0 0 .4rem; }
+@media (max-width: 46rem) {
+  .sa-signin { grid-template-columns: minmax(0, 1fr); }
+  .sa-signin-brand { display: none; }
+}
