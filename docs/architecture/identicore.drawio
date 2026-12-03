@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="identicore-arch" name="Arquitectura de componentes">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;IdentiCore · Arquitectura de componentes&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=24;fontColor=#172436;" vertex="1" parent="1">
+          <mxGeometry x="80" y="28" width="660" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="Aplicación web Django de un solo servidor y una base relacional" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#52647C;" vertex="1" parent="1">
+          <mxGeometry x="80" y="65" width="660" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;b style=&quot;font-size:15px&quot;&gt;Navegador&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Administrador · Usuario común&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#F1F5F9;strokeColor=#94A3B8;" vertex="1" parent="1">
+          <mxGeometry x="180" y="112" width="460" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="entry" value="&lt;b style=&quot;font-size:15px&quot;&gt;Entrada y controles transversales&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Rutas Django y middleware · Sesiones, autenticación, CSRF y límites de intentos&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#EFF6FF;strokeColor=#93B4E3;" vertex="1" parent="1">
+          <mxGeometry x="80" y="211" width="660" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="presentation" value="&lt;b style=&quot;font-size:15px&quot;&gt;Presentación&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Vistas, formularios y plantillas Django · HTML, CSS, Bootstrap y JavaScript&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#EFF6FF;strokeColor=#93B4E3;" vertex="1" parent="1">
+          <mxGeometry x="80" y="322" width="660" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="logic" value="&lt;b style=&quot;font-size:15px&quot;&gt;Lógica de aplicación y seguridad&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Cuentas · Usuarios · Roles y permisos · Auditoría · Inicio · Funciones compartidas&lt;br&gt;Validación, RBAC, gestión de sesiones y registro de eventos&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#F5F3FF;strokeColor=#B5A3DE;" vertex="1" parent="1">
+          <mxGeometry x="80" y="433" width="660" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="orm" value="&lt;b style=&quot;font-size:15px&quot;&gt;Persistencia&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Modelos y ORM de Django · Consultas, transacciones y migraciones&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#ECFDF5;strokeColor=#83B9AA;" vertex="1" parent="1">
+          <mxGeometry x="80" y="567" width="660" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b style=&quot;font-size:15px&quot;&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#41566c&quot;&gt;Cuentas, permisos, sesiones y eventos de auditoría&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#172436;strokeWidth=1.3;fillColor=#E3F3ED;strokeColor=#0E705D;" vertex="1" parent="1">
+          <mxGeometry x="180" y="678" width="460" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="flow1" edge="1" parent="1" source="browser" target="entry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow2" edge="1" parent="1" source="entry" target="presentation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow3" edge="1" parent="1" source="presentation" target="logic" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow4" edge="1" parent="1" source="logic" target="orm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow5" edge="1" parent="1" source="orm" target="db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;Lectura del diagrama:&lt;/b&gt; las flechas muestran el recorrido lógico de una solicitud. Las capas intermedias pertenecen al mismo proyecto Django; no son servicios desplegados por separado." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#52647C;" vertex="1" parent="1">
+          <mxGeometry x="80" y="780" width="660" height="56" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

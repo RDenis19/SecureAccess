@@ -9,12 +9,16 @@ IdentiCore es una aplicación web académica en español para gestionar **cuenta
 
 ## Instalar y levantar el proyecto
 
+Al terminar, tendrás **una copia local del sistema**, tu propia base PostgreSQL y un administrador para entrar en [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No necesitas una copia de la base ni la contraseña de otro compañero.
+
 Los comandos son para **Windows con PowerShell**. Necesitas **Git**, **Python 3.12**, **PostgreSQL 16** instalado de forma nativa y acceso al repositorio privado en GitHub. No necesitas Docker, Node.js ni un servidor aparte para el frontend. Si `py -3.12` no se reconoce, ejecuta `py -0p` para comprobar que Python 3.12 está registrado; si no aparece, instálalo antes de continuar.
 
-### 1. Clonar e instalar dependencias
+### 1. Clonar `main` e instalar dependencias
+
+Primero acepta la invitación al repositorio privado en GitHub. En **PowerShell**, comprueba que `git --version` y `py -3.12 --version` funcionan y ejecuta:
 
 ```powershell
-git clone https://github.com/RDenis19/SecureAccess.git IdentiCore
+git clone --branch main https://github.com/RDenis19/SecureAccess.git IdentiCore
 Set-Location IdentiCore
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements/development.txt
@@ -26,7 +30,13 @@ Si ya clonaste el repositorio, abre PowerShell en la carpeta que contiene `manag
 
 ### 2. Crear la base local y completar `.env`
 
-En tu instancia **local** de PostgreSQL, abre `psql -h 127.0.0.1 -U postgres -d postgres`. Si `psql` no está en el `PATH`, usa **SQL Shell (psql)** del instalador de PostgreSQL y conéctate al servidor local con la cuenta administradora. Ejecuta esto **una sola vez** para una instalación nueva:
+En **PowerShell**, con el servicio PostgreSQL iniciado, abre la consola de la base local:
+
+```powershell
+psql -h 127.0.0.1 -p 5432 -U postgres -d postgres
+```
+
+La contraseña que pide aquí es la del administrador de PostgreSQL, configurada al instalarlo. Si `psql` no está en el `PATH`, usa **SQL Shell (psql)** del instalador de PostgreSQL y conéctate al servidor local con la cuenta administradora. En el prompt de PostgreSQL (`postgres=#`), ejecuta esto **una sola vez** para una instalación nueva:
 
 ```sql
 CREATE ROLE secureaccess_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
@@ -35,7 +45,17 @@ CREATE DATABASE secureaccess_dev OWNER secureaccess_app;
 \q
 ```
 
-En `.env`, coloca la clave generada en `SECUREACCESS_SECRET_KEY` y la contraseña que acabas de elegir en `SECUREACCESS_DB_PASSWORD`. La plantilla ya trae `secureaccess_dev` como base, `secureaccess_app` como usuario y `127.0.0.1:5432` como dirección; cámbialos si tu instancia usa otros valores. **No subas ni compartas `.env`**. La contraseña de PostgreSQL no es la de una cuenta de IdentiCore.
+De vuelta en PowerShell, abre `.env` con `notepad .env` y completa estos valores. Los cuatro datos de conexión deben coincidir con tu instalación local:
+
+| Variable | Valor local |
+| --- | --- |
+| `SECUREACCESS_SECRET_KEY` | La clave privada generada en el paso 1. |
+| `SECUREACCESS_DB_PASSWORD` | La contraseña que elegiste con `\password secureaccess_app`. |
+| `SECUREACCESS_DB_NAME` / `SECUREACCESS_DB_USER` | `secureaccess_dev` / `secureaccess_app`. |
+| `SECUREACCESS_DB_HOST` / `SECUREACCESS_DB_PORT` | `127.0.0.1` / `5432`. |
+
+**No subas ni compartas `.env`.** La contraseña de PostgreSQL y la contraseña para entrar a IdentiCore son distintas.
+
 
 ### 3. Verificar la conexión y aplicar migraciones
 
@@ -92,7 +112,7 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 | Pantalla | Ruta | Qué permite |
 | --- | --- | --- |
 | Entrada | `/` | Redirige al inicio de sesión o a **Mi cuenta** si ya iniciaste sesión. |
-| Iniciar sesión | `/cuentas/iniciar-sesion/` | Validar la cuenta y abrir la sesión. |
+| Iniciar sesión | `/cuentas/iniciar-sesion/` | Abre **Inicio** para el administrador y **Mi cuenta** para el usuario común. |
 | Inicio · Panel de control | `/panel/inicio/` | Solo el Administrador: indicadores, gráficos y actividad reciente. |
 | Mi cuenta | `/panel/` | Consultar tu propio perfil. |
 | Cambiar contraseña | `/cuentas/cambiar-contrasena/` | Cambiar tu contraseña confirmando la actual. |
@@ -105,10 +125,10 @@ Todas las rutas se abren en la misma dirección local. Los permisos se comprueba
 
 1. Como **Administrador**, abre **Usuarios → Nueva cuenta** y crea una cuenta común de prueba.
 2. Abre **Roles y permisos** para revisar los perfiles y **Auditoría** para localizar el alta de la cuenta.
-3. Cierra sesión y entra como **Usuario común**. Comprueba que puedes abrir **Mi cuenta**, pero que el servidor te deniega el acceso a las vistas de administración, incluso si escribes su dirección.
+3. Cierra sesión y entra como **Usuario común**. Comprueba que en el menú solo aparecen **Mi cuenta** y **Cerrar sesión**, y que el servidor te deniega el acceso a las vistas de administración, incluso si escribes su dirección.
 4. Usa **Cerrar sesión** y vuelve a `/panel/`. Debe pedirte iniciar sesión otra vez.
 
-La [guía de puesta en marcha y demostración](docs/architecture/phase-9.md) recoge la validación histórica desde una base nueva: **33 migraciones**, **siete pantallas** y **87 pruebas** con PostgreSQL. Es evidencia de ejecución local, no una certificación de seguridad ni una guía de producción.
+La [guía de puesta en marcha y demostración](docs/architecture/phase-9.md) recoge la validación histórica desde una base nueva: **33 migraciones**, **siete pantallas** y **87 pruebas** con PostgreSQL. La [verificación posterior](docs/architecture/phase-8.md#verificación-de-esta-rama) registró **118 pruebas** sin omisiones. Es evidencia de ejecución local, no una certificación de seguridad ni una guía de producción.
 
 ## Pruebas, arquitectura y guías
 
@@ -126,7 +146,9 @@ Las pruebas rápidas no necesitan una conexión a PostgreSQL. Las de integració
 
 ### Cómo se organiza el código
 
-Una solicitud pasa por las rutas y el middleware de Django, llega a una vista que utiliza formularios o plantillas, y aplica las reglas de negocio antes de acceder a PostgreSQL mediante el ORM.
+[Abre el diagrama editable de arquitectura en Draw.io](docs/architecture/identicore.drawio). En Draw.io, selecciona **Archivo → Abrir desde → Dispositivo** y elige el archivo del repositorio.
+
+Una solicitud pasa por las rutas y el middleware de Django, llega a una vista que utiliza formularios o plantillas, y aplica las reglas de negocio antes de acceder a PostgreSQL mediante el ORM. Los módulos comparten **un solo proceso web de Django**; no son microservicios.
 
 | Carpeta | Contenido |
 | --- | --- |
