@@ -1,5 +1,5 @@
 :where(.user-directory, .user-detail, .user-form) a:focus-visible,
-.user-filters select:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.user-filters :is(input, select):focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .nav-link[aria-current] { color: var(--deep); text-decoration-thickness: 2px; }
 .user-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .user-heading p { margin: 0; }

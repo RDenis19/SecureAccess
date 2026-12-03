@@ -21,7 +21,7 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - T3 — S3, S7 · inline · paneles, indicadores y actividad real implementados; riesgo 2 (visibilidad de datos administrativos), verificación independiente realizada.
 - T4 — S4, S7 · inline · entrega visual verificada: directorio, formularios y roles. Conteos globales por rol no incluidos; el listado cuenta solo las cuentas asignables.
 - T5 — S5, S7 · inline · implementado y verificado: auditoría, perfil, contraseña, login, errores y avisos públicos.
-- T6 — S6, S7 · pendiente: comprobaciones de las entregas en móvil, escritorio y entorno de pruebas.
+- T6 — S6, S7 · verificado: revisión transversal en Chrome, corrección de foco y suite completa en PostgreSQL aislado.
 
 - T7 — S3, S7, S8 · inline · implementado: separación de Inicio y Mi cuenta; prueba funcional e independiente aprobadas. Riesgo 2: nueva ruta con datos administrativos, conserva el control existente.
 
@@ -43,3 +43,4 @@ Referencia: maqueta del usuario y brief «Rediseño integral UI/UX de SecureAcce
 - L14: /panel/ conserva Mi cuenta y /panel/inicio/ se protege con la misma revalidación de la vista administrativa. La maqueta dirige la composición, no aporta datos. El gráfico ofrece las cifras por día en una tabla expandible.
 - L15: verificación independiente de 25 casos sin bloqueadores, 110 pruebas en PostgreSQL aislado, Chrome en 1366/928/390. La ruta personal no consulta la bitácora y la nueva ruta no incluye el perfil. No cambia el destino de inicio de sesión ni se publica.
 - L16: login con composición propia, formulario y protecciones existentes, visibilidad de contraseña desde el control local y prioridad al formulario en móvil. 403/404/500 y avisos comparten presentación pública y no requieren recuperar el usuario. Se confirmaron estados HTTP y 113 pruebas en PostgreSQL aislado; Chrome verificó login y 500 en móvil y escritorio.
+- L17: verificación transversal de 16 vistas y 5 anchos (320, 390, 768, 928 y 1440 px): 80 combinaciones sin fallos en las comprobaciones definidas de ancho, etiquetas, foco visible seleccionado, un encabezado principal, IDs únicos, controles y contraste muestreado. La primera pasada estable reprodujo la pérdida del contorno de foco en el buscador de Roles en los cinco tamaños; se restauró con el selector compartido de filtros y se repitieron las 80 combinaciones. Ruff, Django check, migraciones sin cambios y 113 pruebas en PostgreSQL aislado. No equivale a certificación WCAG ni revisión completa con lectores de pantalla u otros motores; no se incluyeron conteos globales por rol.
