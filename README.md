@@ -1,6 +1,8 @@
 # SecureAccess
 
-Sistema académico de gestión de usuarios y control de acceso por roles. La **fase 6** incorpora una bitácora de accesos y acciones administrativas, con consulta restringida.
+Sistema académico en español para gestionar cuentas, roles y permisos. Incluye autenticación, gestión de sesiones y una bitácora de accesos y acciones administrativas.
+
+Para instalarlo, levantar todas las pantallas y preparar la demostración, empieza por la [guía final de SecureAccess](docs/architecture/phase-9.md).
 
 ## Preparar el entorno
 
@@ -59,6 +61,6 @@ La [guía de pruebas de la fase 8](docs/architecture/phase-8.md) explica cómo r
 
 ## Trabajar en equipo
 
-- `main`: versión estable. `develop`: integración. Cada cambio entra por una rama `feature/…` y un Pull Request revisado por otro integrante.
+- `main` es la rama principal. Para cambios nuevos, usa una rama de trabajo y acuerda la revisión antes de integrar. No necesitas crear una rama `develop` para ejecutar el proyecto.
 - GitHub Actions conserva las comprobaciones rápidas y añade un trabajo independiente para migraciones y persistencia con PostgreSQL nativo; no necesita credenciales del repositorio para la base.
 - Consulta [las decisiones de arquitectura de la fase 1](docs/architecture/phase-1.md).
