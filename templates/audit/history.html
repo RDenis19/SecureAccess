@@ -6,15 +6,17 @@
   <link rel="stylesheet" href="{% static 'audit/history.css' %}">
 {% endblock %}
 {% block content %}
-<section class="user-directory" aria-labelledby="audit-title">
+<section class="audit-directory" aria-labelledby="audit-title">
   <header class="user-heading">
     <div>
       <h1 id="audit-title">Auditoría</h1>
-      <p class="muted">Consulta los accesos y cambios administrativos. Este registro es de solo lectura.</p>
+      <p class="muted">Consulta los accesos y cambios administrativos, del más reciente al más antiguo.</p>
     </div>
+    <span class="audit-readonly">{% include "layout/icon.html" with name="shield" only %} Solo lectura</span>
   </header>
-  <div class="user-surface">
-    <form class="user-filters" method="get" aria-label="Filtrar eventos">
+
+  <section class="user-surface audit-surface" aria-labelledby="audit-results-title">
+    <form class="user-filters audit-filters" method="get" aria-label="Filtrar eventos">
       <div>
         <label for="audit-kind">Tipo de evento</label>
         <select class="form-select" id="audit-kind" name="tipo">
@@ -27,21 +29,39 @@
       <button class="button button-outline" type="submit">Filtrar</button>
       {% if selected %}<a class="button user-clear" href="{% url 'audit:history' %}">Limpiar</a>{% endif %}
     </form>
+    <div class="audit-results-heading">
+      <div>
+        <h2 id="audit-results-title">Registro de eventos</h2>
+        {% if page_obj.object_list %}
+          <p class="muted">Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ page_obj.paginator.count }}.</p>
+        {% endif %}
+      </div>
+      <p class="audit-event-total">
+        {{ page_obj.paginator.count }} evento{{ page_obj.paginator.count|pluralize }}
+        {% if selected %}con este filtro{% else %}registrado{{ page_obj.paginator.count|pluralize }}{% endif %}
+      </p>
+    </div>
     {% if page_obj.object_list %}
-      <div class="table-responsive user-table-wrap" tabindex="0" role="region" aria-label="Tabla de auditoría">
+      <div class="table-responsive user-table-wrap audit-table-wrap" tabindex="0" role="region" aria-labelledby="audit-results-title">
         <table class="table table-hover align-middle user-table audit-history" role="table">
           <caption class="visually-hidden">Eventos del más reciente al más antiguo</caption>
           <thead role="rowgroup">
-            <tr role="row"><th scope="col" role="columnheader">Evento</th>
+            <tr role="row">
+              <th scope="col" role="columnheader">Evento</th>
+              <th scope="col" role="columnheader" id="audit-col-result">Resultado</th>
               <th scope="col" role="columnheader" id="audit-col-date">Fecha y hora</th>
               <th scope="col" role="columnheader" id="audit-col-actor">Actor</th>
               <th scope="col" role="columnheader" id="audit-col-subject">Cuenta afectada</th>
-              <th scope="col" role="columnheader" id="audit-col-address">IP de acceso</th></tr>
+              <th scope="col" role="columnheader" id="audit-col-address">IP de acceso</th>
+            </tr>
           </thead>
           <tbody role="rowgroup">
             {% for event in page_obj.object_list %}
               <tr role="row">
                 <th scope="row" role="rowheader">{{ event.get_kind_display }}</th>
+                <td role="cell" headers="audit-col-result" class="audit-result-cell">
+                  {% include "audit/event_result.html" with kind=event.kind only %}
+                </td>
                 <td role="cell" headers="audit-col-date" class="audit-date">
                   <time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:"d/m/Y H:i:s" }}</time>
                 </td>
@@ -74,11 +94,17 @@
         </nav>
       {% endif %}
     {% else %}
-      <div class="user-empty">
-        <h2>No hay eventos para mostrar</h2>
-        <p class="muted">{% if selected %}Elige otro tipo de evento o limpia el filtro.{% else %}Aquí aparecerán los eventos que se registren a partir de ahora.{% endif %}</p>
+      <div class="audit-empty">
+        {% if selected %}
+          <h3>No hay eventos de este tipo</h3>
+          <p class="muted">Elige otro tipo de evento o vuelve al registro completo.</p>
+          <a class="button button-outline" href="{% url 'audit:history' %}">Ver todos los eventos</a>
+        {% else %}
+          <h3>Aún no hay eventos registrados</h3>
+          <p class="muted">Los accesos y los cambios administrativos aparecerán aquí cuando se registren.</p>
+        {% endif %}
       </div>
     {% endif %}
-  </div>
+  </section>
 </section>
 {% endblock %}

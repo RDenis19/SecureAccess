@@ -1,0 +1,7 @@
+{% if kind == "login_succeeded" %}
+  <span class="audit-result audit-result--success"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg><span>Correcto</span></span>
+{% elif kind == "login_failed" %}
+  <span class="audit-result audit-result--failed"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg><span>Fallido</span></span>
+{% else %}
+  <span class="audit-result audit-result--information"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.4v3.4m0-5.7v.1"/></svg><span>Registrado</span></span>
+{% endif %}
