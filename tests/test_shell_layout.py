@@ -43,3 +43,45 @@ def test_public_shell_keeps_sign_in_without_account_controls(rf):
     assert f'href="{reverse("accounts:login")}"' in page
     assert 'id="sa-navigation"' not in page
     assert 'class="sa-profile"' not in page
+
+class AdminPanelAccount(PanelAccount):
+    username = "gestor_demo"
+
+    def has_perms(self, permissions):
+        return all(self.has_perm(permission) for permission in permissions)
+
+    def has_perm(self, permission):
+        return permission in {
+            "accounts.view_user",
+            "accounts.add_user",
+            "accounts.assign_access_role",
+            "audit.view_auditevent",
+        }
+
+
+def test_common_dashboard_limits_content_to_the_current_account(rf):
+    page = render_panel(rf, PanelAccount())
+
+    assert 'id="panel-title">Mi cuenta</h1>' in page
+    assert "Hola, cuenta_demo." in page
+    assert "Último inicio de sesión" in page
+    assert "Sin registro" in page
+    assert 'id="admin-shortcuts"' not in page
+
+
+def test_admin_dashboard_shows_only_real_management_destinations(rf, monkeypatch):
+    from apps.access_control.templatetags import role_navigation
+
+    user = AdminPanelAccount()
+    monkeypatch.setattr(role_navigation, "current_session_actor", lambda account, *, lock: account)
+    monkeypatch.setattr(role_navigation, "configured_groups", dict)
+    monkeypatch.setattr(role_navigation, "require_role_manager", lambda actor, groups: None)
+
+    page = render_panel(rf, user)
+
+    assert 'id="panel-title">Panel de control</h1>' in page
+    assert 'id="admin-shortcuts"' in page
+    assert "Hola, gestor_demo." in page
+    for view in ("users:create", "users:list", "roles:list", "audit:history"):
+        assert f'href="{reverse(view)}"' in page
+    assert 'id="account-summary"' in page

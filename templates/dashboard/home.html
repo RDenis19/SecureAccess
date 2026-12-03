@@ -1,14 +1,77 @@
 {% extends "base.html" %}
-{% block title %}Mi cuenta | SecureAccess{% endblock %}
+{% load static %}
+{% block title %}Panel | SecureAccess{% endblock %}
+{% block styles %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'dashboard/panel.css' %}">
+{% endblock %}
 {% block content %}
-<section class="content-panel" aria-labelledby="profile-title">
-  <h1 id="profile-title">Mi cuenta</h1>
-  <p class="muted">Consulta tus datos y administra tu contraseña.</p>
-  <dl class="account-details">
-    <div><dt>Nombre</dt><dd>{{ user.get_full_name|default:"No registrado" }}</dd></div>
-    <div><dt>Usuario</dt><dd>{{ user.get_username }}</dd></div>
-    <div><dt>Correo electrónico</dt><dd>{{ user.email|default:"No registrado" }}</dd></div>
-  </dl>
-  <a class="button button-primary" href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
-</section>
+<div class="sa-panel-page">
+  <header class="sa-panel-intro">
+    <div>
+      {% if show_roles %}
+        <h1 id="panel-title">Panel de control</h1>
+        <p>Hola, {{ user.first_name|default:user.username }}. Desde aquí puedes gestionar cuentas y revisar los accesos del sistema.</p>
+      {% else %}
+        <h1 id="panel-title">Mi cuenta</h1>
+        <p>Hola, {{ user.first_name|default:user.username }}. Consulta tu perfil y revisa la información de tu acceso.</p>
+      {% endif %}
+    </div>
+    {% if show_roles and perms.accounts.view_user and perms.accounts.add_user %}
+      <a class="button button-primary" href="{% url 'users:create' %}">Nueva cuenta</a>
+    {% endif %}
+  </header>
+
+  {% if show_roles %}
+    <section class="sa-panel-card" aria-labelledby="admin-shortcuts">
+      <div class="sa-panel-card-heading">
+        <h2 id="admin-shortcuts">Accesos rápidos</h2>
+        <p>Abre el módulo que necesitas gestionar.</p>
+      </div>
+      <div class="sa-panel-shortcuts">
+        {% if perms.accounts.view_user %}
+          {% url 'users:list' as destination %}
+          {% include 'dashboard/shortcut.html' with url=destination icon='users' title='Gestionar usuarios' description='Consulta, edita o cambia el estado de una cuenta.' only %}
+        {% endif %}
+        {% url 'roles:list' as destination %}
+        {% include 'dashboard/shortcut.html' with url=destination icon='shield' title='Roles y permisos' description='Consulta los roles y administra las asignaciones.' only %}
+        {% if perms.audit.view_auditevent and not user.is_staff and not user.is_superuser %}
+          {% url 'audit:history' as destination %}
+          {% include 'dashboard/shortcut.html' with url=destination icon='audit' title='Consultar auditoría' description='Revisa los accesos y las acciones registradas.' only %}
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="sa-panel-columns">
+    <section class="sa-panel-card" aria-labelledby="account-summary">
+      <div class="sa-panel-card-heading">
+        <h2 id="account-summary">Datos de mi cuenta</h2>
+        <p>Información asociada a tu perfil.</p>
+      </div>
+      <dl class="sa-panel-data">
+        <div><dt>Nombre</dt><dd>{{ user.get_full_name|default:"No registrado" }}</dd></div>
+        <div><dt>Usuario</dt><dd>{{ user.get_username|default:user.username }}</dd></div>
+        <div><dt>Correo electrónico</dt><dd>{{ user.email|default:"No registrado" }}</dd></div>
+        <div><dt>Estado</dt><dd>{% if user.is_active %}<span class="sa-panel-status">Activa</span>{% else %}Inactiva{% endif %}</dd></div>
+      </dl>
+    </section>
+
+    <section class="sa-panel-card" aria-labelledby="account-security">
+      <div class="sa-panel-card-heading">
+        <h2 id="account-security">Seguridad de la cuenta</h2>
+        <p>Revisa tu acceso y actualiza tu contraseña.</p>
+      </div>
+      <dl class="sa-panel-data">
+        <div>
+          <dt>Último inicio de sesión</dt>
+          <dd>{% if user.last_login %}<time datetime="{{ user.last_login|date:'c' }}">{{ user.last_login|date:"d/m/Y, H:i" }}</time>{% else %}Sin registro{% endif %}</dd>
+        </div>
+      </dl>
+      <div class="sa-panel-footer">
+        <a class="button button-outline" href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
+      </div>
+    </section>
+  </div>
+</div>
 {% endblock %}
